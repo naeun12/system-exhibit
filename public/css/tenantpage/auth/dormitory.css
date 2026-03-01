@@ -1,0 +1,203 @@
+body {
+    overflow-x: hidden;
+}
+
+#radarPulse {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    /* background-color: #4edce2; */
+    border-radius: 50%;
+    z-index: 999;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+}
+
+#radarPulse::before {
+    content: '';
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    /* background: rgba(78, 220, 226, 0.2); */
+    animation: radarPulse 2s ease-out infinite;
+    z-index: -1;
+}
+
+@keyframes radarPulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1.8);
+        opacity: 0;
+    }
+}
+
+.btn-custom {
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    box-shadow: #777 0px 25px 20px -20px;
+    transition: transform 1s ease, box-shadow 0.3s ease;
+    background-color: #4edce2;
+    font-size: 13px;
+}
+
+.btn-custom:hover {
+
+    background-color: #093334;
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0px 10px 15px -5px #555;
+}
+
+.dorm-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+    transform: scale(1.01);
+}
+body {
+    width: 100%;
+}
+
+.card:hover {
+    transform: scale(1.02);
+    transition: transform 0.3s ease;
+}
+
+.image-wrapper {
+    height: 200px;
+    /* You can adjust this height */
+    overflow: hidden;
+}
+
+.card-img-top {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+
+
+.sidebar {
+    width: 1000px;
+    /* fixed sidebar width */
+    max-height: 90vh;
+    /* max height to scroll */
+    overflow-y: auto;
+    position: sticky;
+    top: 1rem;
+}
+
+/* From Uiverse.io by adamgiebl */
+.dots-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+}
+
+.dot {
+    height: 20px;
+    width: 20px;
+    margin-right: 10px;
+    border-radius: 10px;
+    background-color: #b3d4fc;
+    animation: pulse 1.5s infinite ease-in-out;
+}
+
+.dot:last-child {
+    margin-right: 0;
+}
+
+.dot:nth-child(1) {
+    animation-delay: -0.3s;
+}
+
+.dot:nth-child(2) {
+    animation-delay: -0.1s;
+}
+
+.dot:nth-child(3) {
+    animation-delay: 0.1s;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.8);
+        background-color: #b3d4fc;
+        box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
+    }
+
+    50% {
+        transform: scale(1.2);
+        background-color: #6793fb;
+        box-shadow: 0 0 0 10px rgba(178, 212, 252, 0);
+    }
+
+    100% {
+        transform: scale(0.8);
+        background-color: #b3d4fc;
+        box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
+    }
+}
+
+/* General Styles */
+.ai-aside {
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 1rem;
+    max-width: 300px;
+    width: 100%;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+}
+
+.form-control {
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.rooms-scroll {
+    max-height: 300px;
+    /* scroll only rooms if too many */
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+/* Make aside scrollable nicely */
+.ai-aside::-webkit-scrollbar {
+    width: 6px;
+}
+
+.ai-aside::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.ai-aside::-webkit-scrollbar-thumb {
+    background: #0d6efd;
+    border-radius: 3px;
+}

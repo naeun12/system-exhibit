@@ -1,210 +1,214 @@
 <template>
-
-
-    <div>
         <loader ref="loader" />
-        <div :class="['container-toast mt-5', { show: toaster }]">
-            <!-- Toast Container -->
-            <div :class="['toast-child', `bg-${toastColor}`]">
-                <div class="toast-body d-flex justify-content-between align-items-center text-white fw-bold py-3 px-4">
-                    <span class="text-wrap">{{ messageToaster }}</span>
-                    <button type="button" class="btn-close btn-close-white ms-3" @click="ExitToaster"
-                        aria-label="Close"></button>
+
+        <div v-show="toaster"
+            :class="['container-toast position-fixed top-0 start-50 translate-middle-x mt-5 z-3 animate__animated', toaster ? 'animate__fadeInDown' : 'animate__fadeOutUp']">
+            <div :class="['shadow-lg border-0 bg-' + toastColor]" style="border-radius: 12px; min-width: 320px;">
+                <div class="d-flex align-items-center text-white py-3 px-4">
+                    <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+                    <div class="flex-grow-1 fw-medium">{{ messageToaster }}</div>
+                    <button type="button" class="btn-close btn-close-white shadow-none ms-3"
+                        @click="ExitToaster"></button>
                 </div>
             </div>
         </div>
 
-        <form @submit.prevent="submitTenant">
+        <div class="card border-0 shadow-lg mt-4 py-4 mx-auto w-100" style="max-width: 850px; border-radius: 25px;">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-dark">Create Your Tenant Account</h2>
+                <p class="text-muted">Fill in your details to start your dorm hunting journey.</p>
+            </div>
 
-            <!-- <div v-if="successMessage" class="alert alert-success text-center"><span class="text-black">{{successMessage}}</span></div> -->
-            <!-- Profile Picture -->
-            <div class="d-flex justify-content-center container-image my-4">
-                <div class="avatar-wrapper text-center">
-                    <img class="profile-pic rounded-circle" :src="profilePic" alt="Profile Picture" width="150">
-
-                    <div class="upload-button btn btn-primary mt-3" @click="triggerFileInput">
-                        Upload Image
-                        <input ref="fileInput" class="file-input" name="profile_pic" id="profile-pic" type="file"
-                            accept="image/*" style="display: none;" @change="handleImageUpload">
+            <form @submit.prevent="submitTenant">
+                <div class="d-flex justify-content-center mb-5">
+                    <div class="position-relative">
+                        <div class="avatar-shadow rounded-circle p-1 bg-white shadow-sm">
+                            <img class="profile-pic rounded-circle object-fit-cover" :src="profilePic" alt="Profile"
+                                width="140" height="140" style="border: 4px solid #f8fafc;">
+                        </div>
+                        <button type="button"
+                            class="btn btn-primary position-absolute bottom-0 end-0 rounded-circle p-2 shadow"
+                            @click="triggerFileInput"
+                            style="width: 45px; height: 45px; background: #1fb6ff; border: 4px solid #fff;">
+                            <i class="bi bi-camera-fill"></i>
+                        </button>
+                        <input ref="fileInput" type="file" name="profile_pic" class="d-none" accept="image/*"
+                            @change="handleImageUpload">
                     </div>
                 </div>
-            </div>
 
-            <!-- First Name and Last Name -->
-            <div class="row px-4">
-                <div class="col-md-6 mb-3">
-                    <label for="firstname" class="form-label">First Name</label>
-                    <input type="text" id="firstname" name="firstname" v-model="firstname" class="form-control "
-                        style="border: 2px solid #4edce2 ;" placeholder="Enter your First Name">
-                    <span v-if="errors.firstname" class="error">{{ errors.firstname[0] }}</span>
+                <div class="px-lg-5 px-4">
+                    <h5 class="fw-bold text-primary mb-4"><i class="bi bi-person-fill me-2"></i>Personal Information
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">First Name</label>
+                            <input type="text" v-model="firstname" class="form-control custom-input"
+                                placeholder="e.g. Lance">
+                            <span v-if="errors.firstname" class="text-danger small mt-1">{{ errors.firstname[0]
+                                }}</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Last Name</label>
+                            <input type="text" v-model="lastname" class="form-control custom-input"
+                                placeholder="e.g. Monsanto">
+                            <span v-if="errors.lastname" class="text-danger small mt-1">{{ errors.lastname[0] }}</span>
+                        </div>
+                    </div>
 
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 custom-input-side"><i
+                                    class="bi bi-envelope"></i></span>
+                            <input type="email" v-model="email" class="form-control custom-input border-start-0"
+                                placeholder="lance@example.com">
+                        </div>
+                        <span v-if="errors.email" class="text-danger small mt-1">{{ errors.email[0] }}</span>
+                    </div>
 
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Password</label>
+                            <input :type="passwordFieldType" v-model="password" class="form-control custom-input"
+                                placeholder="••••••••">
+                            <span v-if="errors.password" class="text-danger small mt-1">{{ errors.password[0] }}</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Confirm Password</label>
+                            <input :type="passwordFieldType" v-model="password_confirmation"
+                                class="form-control custom-input" placeholder="••••••••">
+                        </div>
+                    </div>
 
+                    <div class="form-check mb-4">
+                        <input type="checkbox" id="show-password" class="form-check-input"
+                            @click="togglePasswordVisibility">
+                        <label for="show-password" class="form-check-label small text-muted">Show Password</label>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 custom-input-side"><i
+                                        class="bi bi-phone"></i></span>
+                                <input type="tel" v-model="phonenumber" class="form-control custom-input border-start-0"
+                                    placeholder="09xxxxxxxxx">
+                            </div>
+                            <span v-if="errors.phonenumber" class="text-danger small mt-1">{{ errors.phonenumber[0]
+                                }}</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Gender</label>
+                            <select v-model="gender" class="form-select custom-input">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold text-primary mb-4 mt-4"><i class="bi bi-geo-alt-fill me-2"></i>Address Details
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Region</label>
+                            <select v-model="selectedRegion" class="form-select custom-input" @change="updateProvinces">
+                                <option value="">Select Region</option>
+                                <option v-for="(name, code) in regions" :key="code" :value="code">{{ name }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Province</label>
+                            <select v-model="selectedProvince" class="form-select custom-input" @change="updateCities">
+                                <option value="">Select Province</option>
+                                <option v-for="province in provinces" :key="province" :value="province">{{ province }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">City</label>
+                            <select v-model="selectedCity" class="form-select custom-input">
+                                <option value="">Select City</option>
+                                <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Postal Code</label>
+                            <input type="text" v-model="postalcode" class="form-control custom-input"
+                                placeholder="e.g. 6000">
+                        </div>
+                        <div class="col-md-8 mb-4">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Current Address</label>
+                            <textarea v-model="currentaddress" class="form-control custom-input" rows="2"
+                                placeholder="Street name, Building, House No."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <button type="button" @click="openModal"
+                            class="btn btn-primary rounded-pill py-3 px-5 fw-bold shadow-lg border-0 mt-2"
+                            style="background: linear-gradient(135deg, #4edce2, #1fb6ff); font-size: 1.1rem;">
+                            Complete Registration <i class="bi bi-chevron-right ms-2"></i>
+                        </button>
+                    </div>
                 </div>
-
-                <div class="col-md-6 mb-3">
-                    <label for="lastname" class="form-label">Last Name</label>
-                    <input type="text" id="lastname" name="lastname" v-model="lastname" class="form-control"
-                        style="border: 2px solid #4edce2 ;" placeholder="Enter your Last Name" required>
-                    <span v-if="errors.lastname" class="error">{{ errors.lastname[0] }}</span>
-
-                </div>
-            </div>
-
-            <!-- Email -->
-            <div class="mb-3 px-4">
-                <label for="email" class="form-label">Email Address</label>
-                <input type="email" id="email" name="email" style="border: 2px solid #4edce2 ;" v-model="email"
-                    class="form-control " placeholder="Enter your Email Address" required>
-                <span v-if="errors.email" class="error">{{ errors.email[0] }}</span>
-
-            </div>
-
-            <!-- Password and Confirm Password -->
-            <div class="row px-4">
-                <div class="col-md-6 mb-0">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password" v-model="password" class="form-control "
-                        style="border: 2px solid #4edce2 ;" placeholder="Enter your Password" required>
-                    <span class="error" v-if="errors.password">{{ errors.password[0] }}</span>
-
-                </div>
-                <div class="col-md-6 mb-0">
-                    <label for="confirm_password" class="form-label">Confirm Password</label>
-                    <input type="password" id="confirm_password" name="password_confirmation"
-                        v-model="password_confirmation" class="form-control " style="border: 2px solid #4edce2 ;"
-                        placeholder="Confirm your Password" required>
-                    <span v-if="errors.password_confirmation" class="error">{{ errors.password_confirmation[0] }}</span>
-                </div>
-            </div>
-
-            <!-- Show Password Checkbox -->
-            <div class="mb-3 px-4">
-                <div class="input-group-text bg-transparent border-0">
-                    <input type="checkbox" id="show-password" class="me-2 bg-transparent"
-                        @click="togglePasswordVisibility">
-                    <label for="show-password" class="form-check-label bg-transparent">Show Password</label>
-                </div>
-            </div>
-
-            <!-- Phone Number -->
-            <div class="mb-3 px-4">
-                <label for="phonenumber" class="form-label">Phone Number</label>
-                <input type="tel" id="phonenumber" name="phonenumber" v-model="phonenumber" class="form-control"
-                    style="border: 2px solid #4edce2 ;" placeholder="Enter your Phone Number" required
-                    pattern="^(?:\+63|09)\d{9}$">
-
-                <span v-if="errors.phonenumber" class="error">{{ errors.phonenumber[0] }}</span>
-
-            </div>
-
-            <!-- Gender -->
-            <div class="mb-3 px-4">
-                <label for="gender" class="form-label">Gender</label>
-                <select id="gender" name="gender" v-model="gender" class="form-select"
-                    style="border: 2px solid #4edce2 ;" required>
-                    <option value="">-- Select Gender --</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-                <span class="error" v-if="errors.gender">{{ errors.gender[0] }}</span>
-            </div>
-
-            <!-- Address Fields -->
-            <div class="row px-4">
-                <!-- Region -->
-                <div class="col-md-4 mb-3">
-                    <label for="region" class="form-label">Region</label>
-                    <select id="region" name="region" v-model="selectedRegion" class="form-select "
-                        style="border: 2px solid #4edce2 ;" @change="updateProvinces">
-                        <option value="">-- Select Region --</option>
-                        <option v-for="(name, code) in regions" :key="code" :value="code">{{ name }}</option>
-                    </select>
-                    <span class="error" v-if="errors.selectedRegion">{{ errors.selectedRegion[0] }}</span>
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <label for="province" class="form-label">Province</label>
-                    <select id="province" name="province" v-model="selectedProvince" class="form-select "
-                        style="border: 2px solid #4edce2 ;" @change="updateCities">
-                        <option value="">-- Select Province --</option>
-                        <option v-if="provinces.length === 0" disabled>No provinces available</option>
-                        <option v-for="province in provinces" :key="province" :value="province">{{ province }}</option>
-                    </select>
-                    <span class="error" v-if="errors.selectedProvince">{{ errors.selectedProvince[0] }}</span>
-
-                </div>
-
-
-                <div class="col-md-4 mb-3">
-                    <label for="city" class="form-label">City</label>
-                    <select id="city" name="city" v-model="selectedCity" class="form-select " style="border: 2px solid #4edce2 ;">
-                        <option value="">-- Select City --</option>
-                        <option v-if="cities.length === 0" disabled>No City available</option>
-                        <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
-                    </select>
-                    <span class="error" v-if="errors.selectedCity">{{ errors.selectedCity[0] }}</span>
-                </div>
-            </div>
-            <div class="mb-3 px-4">
-                <label for="postal_code" class="form-label">Postal Code</label>
-                <input type="text" id="postalcode" name="postalcode" v-model="postalcode" class="form-control "
-                    style="border: 2px solid #4edce2 ;" placeholder="Postal Code" required>
-                <span class="error" v-if="errors.postalcode">{{ errors.postalcode[0] }}</span>
-            </div>
-
-            <div class="mb-3 px-4">
-                <label for="current_address" class="form-label">Current Address</label>
-                <textarea id="current_address" name="currentaddress" v-model="currentaddress" class="form-control "
-                    style="border: 2px solid #4edce2 ;" rows="3" placeholder="Current Address" required></textarea>
-                <span class="error" v-if="errors.currentaddress">{{ errors.currentaddress[0] }}</span>
-            </div>
-            <div class="d-flex justify-content-center mb-4">
-                <button type="button" @click="openModal" class="btn  w-50 sign-in-style">Sign-up</button>
-            </div>
-
-
-
-
-
-        </form>
-    </div>
-    <div v-if="modalVisible" class="custom-modal">
-        <div class="modal-content">
-            <!-- Modal Header -->
-            <div class="modal-header">
-                <h5 class="modal-title text-center">Email OTP</h5>
-                <button type="button" class="btn-close" @click="closeModal">×</button>
-            </div>
-
-            <!-- Modal Body -->
-            <div class="modal-body">
-                <p>Please enter the verification OTP sent to your email.</p>
-                <div class="otp-inputs">
-                    <input v-for="(digit, index) in otpdigits" :key="index" type="text" :ref="'otpInput' + index"
-                        maxlength="1" class="form-control" name="codeotp" v-model="otpdigits[index]"
-                        @input="handleInput(index)" @keydown.backspace="handleBackspace(index)" required />
-                </div>
-                <div class="otp_timer mb-3">
-                    <p class="primary" v-if="otpTimer > 0">OTP expires in: {{ formattedTime }}</p>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary" @click="submitTenant">Verify Email</button>
-                    <button type="button" @click="resendOtp" class="btn btn-success">Resend OTP</button>
-                </div>
+            </form>
+           <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+            <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+                <p class="text-sm text-gray-500">
+                    Already have an account?
+                    <a href="/tenantLogin"
+                        class="ml-1 font-bold text-primary hover:text-primary-dark transition-all duration-300 underline-offset-4 hover:underline decoration-2">
+                        Login here &rarr;
+                    </a>
+                </p>
             </div>
         </div>
+        </div>
 
-    </div>
+        <div v-if="modalVisible" class="otp-modal-overlay">
+            <div class="otp-modal-content animate__animated animate__zoomIn">
+                <div class="text-center mb-4">
+                    <div class="otp-icon-wrapper mb-3">
+                        <i class="bi bi-shield-lock-fill text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold">Email Verification</h4>
+                    <p class="text-muted small">We've sent a 6-digit code to your email.</p>
+                </div>
 
-    <!--Register Error Modal-->
+                <div class="otp-inputs-container mb-4">
+                    <input v-for="(digit, index) in otpdigits" :key="index" type="text" :ref="'otpInput' + index"
+                        maxlength="1" class="otp-box" v-model="otpdigits[index]" @input="handleInput(index)"
+                        @keydown.backspace="handleBackspace(index)" />
+                </div>
 
-    <!--Register Success Modal-->
+                <div class="text-center mb-4">
+                    <p class="small text-primary fw-bold" v-if="otpTimer > 0">
+                        <i class="bi bi-clock-history me-1"></i> Expires in: {{ formattedTime }}
+                    </p>
+                    <button type="button" @click="resendOtp" class="btn btn-link text-decoration-none small fw-bold p-0"
+                        :disabled="otpTimer > 0">
+                        Didn't get the code? Resend
+                    </button>
+                </div>
 
-
-
-
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" @click="closeModal"
+                        style="border-radius: 12px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm" @click="submitTenant"
+                        style="background: #1fb6ff; border: none; border-radius: 12px;">Verify</button>
+                </div>
+            </div>
+            
+        </div>
 </template>
+
+
 <script>
 import axios from 'axios';
 import loader from '@/components/loader.vue';
@@ -564,6 +568,8 @@ export default {
                     this.showToast('Successfully Register', 'success');
                     this.errors = {};
                     this.fill();
+                    window.location.href = `/tenantLogin`;
+
                 }
 
             } catch (error) {
@@ -747,5 +753,78 @@ export default {
     bottom: 1.5rem;
     opacity: 1;
     animation: slideUpBounce 0.6s ease forwards;
+}
+.custom-input {
+    border: 2px solid #edf2f7;
+    border-radius: 12px;
+    padding: 12px 15px;
+    background-color: #f8fafc;
+    transition: all 0.3s ease;
+}
+
+.custom-input:focus {
+    background-color: #fff;
+    border-color: #4edce2;
+    box-shadow: 0 0 0 4px rgba(78, 220, 226, 0.1);
+}
+
+.custom-input-side {
+    border: 2px solid #edf2f7;
+    border-radius: 12px 0 0 12px;
+}
+
+.otp-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.otp-modal-content {
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    width: 90%;
+    max-width: 400px;
+}
+
+.otp-inputs-container {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.otp-box {
+    width: 45px;
+    height: 55px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border: 2px solid #edf2f7;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.otp-box:focus {
+    border-color: #1fb6ff;
+    outline: none;
+    background: white;
+}
+
+.otp-icon-wrapper {
+    font-size: 3rem;
+    background: rgba(31, 182, 255, 0.1);
+    display: inline-block;
+    width: 80px;
+    height: 80px;
+    line-height: 80px;
+    border-radius: 50%;
 }
 </style>

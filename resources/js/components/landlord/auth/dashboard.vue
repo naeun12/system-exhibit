@@ -1,178 +1,218 @@
 <template>
-    <div class="main-content w-100">
-
-
-        <div class="dashboard-content px-2 px-md-4 py-3">
+    <div class="main-content w-100 bg-light-subtle">
+        <div class="dashboard-content px-2 px-md-4 py-4">
             <NotificationList ref="toastRef" />
             <Loader ref="loader" />
 
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                <div class="card-body p-4 bg-white">
+                    <div class="row align-items-center">
+                        <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+                            <h3 class="fw-bold text-dark d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                {{ landlord.firstname }} {{ landlord.lastname }}
+                            </h3>
+                            <p class="text-muted small mb-0">Manage your dormitories and track occupancy performance.
+                            </p>
+                        </div>
 
-            <!-- Header Card -->
-            <div class="py-3 px-3 px-md-4 mb-3 bg-light border-start border-primary border-4 rounded shadow-sm">
-                <h3 class="mb-2 text-primary">
-                    <i class="bi bi-person-circle me-2"></i>
-                    {{ landlord.firstname }} {{ landlord.lastname }}
-                </h3>
+                        <div class="col-12 col-lg-6">
+                            <div class="d-flex flex-wrap gap-2 justify-content-lg-end align-items-center">
+                                <div class="input-group input-group-sm w-auto shadow-sm">
+                                    <span class="input-group-text bg-white border-end-0 text-muted"><i
+                                            class="bi bi-calendar3"></i></span>
+                                    <input type="date" class="form-control border-start-0 ps-0 fw-medium"
+                                        v-model="newDate" :max="today" style="width: 140px;">
+                                </div>
 
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-white border shadow-sm dropdown-toggle fw-semibold"
+                                        type="button" id="reportDropdown" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="bi bi-building me-1"></i> {{ selectedDorm ? selectedDorm.dormName :
+                                        'Choose Dorm' }}
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0"
+                                        aria-labelledby="reportDropdown">
+                                        <li v-for="dorm in dorms" :key="dorm.dormID">
+                                            <a class="dropdown-item small py-2" href="#"
+                                                @click.prevent="selectDorm(dorm)">
+                                                {{ dorm.dormName }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
 
-                <!-- Date & Reports -->
-                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center mb-3 gap-2">
-                    <!-- Date -->
-                    <div class="d-flex align-items-center gap-2 w-100 w-md-auto">
-                        <label class="form-label fw-bold m-0">📅 Today's Date:</label>
-                        <input type="date" class="form-control w-100 w-md-auto"
-                            style="border: 1px solid #4edce2; min-width: 180px;" v-model="newDate" :max="today">
-                    </div>
-
-
-                    <!-- Download Report -->
-                    <div class="ms-md-auto mt-2 mt-md-0">
-                        <a :href="`/generate-full-report/${landlord_id}?date=${newDate}`" target="_blank"
-                            class="btn btn-outline-success btn-lg" :class="{ 'disabled': !newDate }">
-                            📄 Download Full Report
-                        </a>
+                                <a :href="`/generate-full-report/${landlord_id}?date=${newDate}`" target="_blank"
+                                    class="btn btn-sm btn-success shadow-sm d-flex align-items-center gap-2"
+                                    :class="{ 'disabled': !newDate }">
+                                    <i class="bi bi-file-earmark-arrow-down-fill"></i>
+                                    <span>Full Report</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-
-            <!-- Info Cards -->
-            <div class="row">
-                <!-- Total Tenants -->
-                <div class="col-12 col-md-6 mb-3">
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-md-6">
                     <a :href="`/all-tenants-index/${landlord_id}`" class="text-decoration-none">
-                        <div class="card shadow-sm border-start border-primary border-4 h-100">
-                            <div class="card-body d-flex align-items-center justify-content-between">
+                        <div
+                            class="stat-card p-4 shadow-sm bg-white rounded-4 border-0 h-100 position-relative overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between position-relative z-1">
                                 <div>
-                                    <h5 class="card-title mb-1 text-primary">Total Tenants</h5>
-                                    <p class="card-text display-6 fw-bold mb-0 text-primary">{{ totalTenants }}</p>
+                                    <h6 class="text-muted fw-bold text-uppercase small mb-2">Total Tenants</h6>
+                                    <h2 class="display-5 fw-bold text-primary mb-0">{{ totalTenants }}</h2>
                                 </div>
-                                <i class="bi bi-people-fill fs-1 text-primary"></i>
+                                <div class="icon-circle bg-primary-subtle text-primary">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
                             </div>
+                            <div class="card-bg-decoration"></div>
                         </div>
                     </a>
                 </div>
 
-
-                <!-- Vacant Beds -->
-                <div class="col-12 col-md-6 mb-3">
+                <div class="col-12 col-md-6">
                     <a :href="`/landlordRoomManagement/${landlord_id}`" class="text-decoration-none">
-                        <div class="card shadow-sm border-start border-success border-4 h-100">
-                            <div class="card-body d-flex align-items-center justify-content-between">
+                        <div
+                            class="stat-card p-4 shadow-sm bg-white rounded-4 border-0 h-100 position-relative overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between position-relative z-1">
                                 <div>
-                                    <h5 class="card-title mb-1 text-success">Vacant Beds</h5>
-                                    <p class="card-text display-6 fw-bold mb-0 text-success">{{ availableBeds }}</p>
+                                    <h6 class="text-muted fw-bold text-uppercase small mb-2">Vacant Beds</h6>
+                                    <h2 class="display-5 fw-bold text-success mb-0">{{ availableBeds }}</h2>
                                 </div>
-                                <i class="bi bi-door-open-fill fs-1 text-success"></i>
+                                <div class="icon-circle bg-success-subtle text-success">
+                                    <i class="bi bi-door-open-fill"></i>
+                                </div>
                             </div>
+                            <div class="card-bg-decoration"></div>
                         </div>
                     </a>
                 </div>
             </div>
 
-
-            <!-- Charts -->
-            <div class="charts d-flex flex-wrap gap-3 justify-content-between mb-4 flex-md-1-1-45">
-                <div class="chart-container p-3 border rounded shadow-sm"
-                    style="flex: 1 1 100%; max-width: 100%; min-width: 250px;">
-                    <h6 class="fw-bold mb-2">📈 Highest Dorm Profits</h6>
-                    <p class="fs-6 text-success mb-3">₱{{ totalDormProfit }}</p>
-                    <LineChart v-if="chartData" :chart-data="chartData" :chart-options="chartOptions" />
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-xl-7">
+                    <div class="chart-card p-4 bg-white rounded-4 shadow-sm border-0 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h6 class="fw-bold mb-0 text-dark">📈 Highest Rooms Profits</h6>
+                            <i class="bi bi-three-dots text-muted"></i>
+                        </div>
+                        <LineChart v-if="chartData" :chart-data="chartData" :chart-options="chartOptions"
+                            style="max-height: 300px;" />
+                    </div>
                 </div>
 
+                <div class="col-12 col-xl-5">
+                    <div class="chart-card p-4 bg-white rounded-4 shadow-sm border-0 h-100">
+                        <h6 class="fw-bold mb-4 text-dark"><i
+                                class="bi bi-person-lines-fill me-2 text-primary"></i>Occupants by Gender</h6>
+                        <DoughnutChart v-if="bookingChartData" :chart-data="bookingChartData"
+                            :chart-options="bookingChartOptions" />
 
-                <div class="chart-container p-3 border rounded shadow-sm flex-md-1-1-45"
-                    style="flex: 1 1 100%; max-width: 100%; min-width: 250px;">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-cash-stack me-2"></i> Profits Per Dorm</h6>
-                    <DoughnutChart v-if="bookingChartData" :chart-data="bookingChartData"
-                        :chart-options="bookingChartOptions" />
-
-
-                    <!-- Legend -->
-                    <div class="legend mt-3" v-if="bookingChartData?.labels?.length">
-                        <div class="legend-item d-flex justify-content-between align-items-center mb-1"
-                            v-for="(label, index) in bookingChartData.labels" :key="index">
-                            <span class="dot me-2" :style="{
-                                width: '10px', height: '10px', backgroundColor: bookingChartData.datasets[0].backgroundColor[index], borderRadius: '50%'
-                            }"></span>
-                            <span class="flex-grow-1 small">{{ label }}</span>
-                            <span class="small">
-                                {{ calculatePercentage(bookingChartData.datasets[0].data[index],
-                                    bookingChartData.datasets[0].data) }}%
-                            </span>
+                        <div class="mt-4 pt-2 border-top" v-if="bookingChartData?.labels?.length">
+                            <div class="row g-2">
+                                <div class="col-6" v-for="(label, index) in bookingChartData.labels" :key="index">
+                                    <div
+                                        class="p-2 border rounded-3 bg-light-subtle d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="dot"
+                                                :style="{ backgroundColor: bookingChartData.datasets[0].backgroundColor[index] }"></span>
+                                            <span class="extra-small fw-semibold">{{ label }}</span>
+                                        </div>
+                                        <span class="extra-small fw-bold">
+                                            {{ calculatePercentage(bookingChartData.datasets[0].data[index],
+                                            bookingChartData.datasets[0].data) }}%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-
-            <!-- Recent Bookings & Reservations -->
-            <div class="row">
-                <div class="col-12 col-md-6 mb-3">
-                    <a :href="`/booking-index/${landlord_id}`" class="text-decoration-none">
-                        <div class="card shadow-sm border-start border-info border-4 h-100">
-                            <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
-                                <h5 class="mb-0 text-info"><i class="bi bi-calendar-check-fill me-2"></i>Recent Bookings
-                                </h5>
-                                <span class="badge bg-info text-white">Updated</span>
-                            </div>
-                            <div class="card-body table-responsive">
-                                <table class="table table-hover align-middle">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Move-In</th>
-                                            <th>Room</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="booking in bookings.slice(0, 3)" :key="booking.bookingID">
-                                            <td><strong>{{ booking.firstname }} {{ booking.lastname }}</strong></td>
-                                            <td><span class="text-muted">{{ booking.moveInDate }}</span></td>
-                                            <td><span class="badge bg-primary px-3 py-2">Room {{
-                                                booking.room?.roomNumber ?? 'N/A' }}</span></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div
+                            class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold mb-0 text-dark"><i
+                                    class="bi bi-calendar-check-fill text-info me-2"></i>Recent Bookings</h6>
+                            <a :href="`/booking-index/${landlord_id}`" class="text-decoration-none small fw-bold">View
+                                All</a>
                         </div>
-                    </a>
+                        <div class="table-responsive px-3 pb-3">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr class="extra-small text-uppercase text-muted">
+                                        <th>Name</th>
+                                        <th>Move-In</th>
+                                        <th class="text-end">Room</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="booking in bookings.slice(0, 3)" :key="booking.bookingID">
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ booking.firstname }} {{ booking.lastname
+                                                }}</div>
+                                        </td>
+                                        <td class="text-muted small">{{ booking.moveInDate }}</td>
+                                        <td class="text-end">
+                                            <span
+                                                class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                                Room {{ booking.room?.roomNumber ?? 'N/A' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
-
-                <div class="col-12 col-md-6 mb-3">
-                    <a :href="`/reservation-index/${landlord_id}`" class="text-decoration-none">
-                        <div class="card shadow-sm border-start border-warning border-4 h-100">
-                            <div class="card-header bg-transparent d-flex align-items-center">
-                                <h5 class="mb-0 text-warning"><i class="bi bi-person-plus-fill me-2"></i>Recent
-                                    Reservations</h5>
-                            </div>
-                            <div class="card-body table-responsive">
-                                <table class="table table-hover align-middle">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Room</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="tenant in reservations.slice(0, 3)" :key="tenant.reservationID">
-                                            <td><strong>{{ tenant.firstname }} {{ tenant.lastname }}</strong></td>
-                                            <td><span class="badge bg-primary px-3 py-2">Room {{ tenant.room?.roomNumber
-                                                ?? 'N/A' }}</span></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                <div class="col-12 col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div
+                            class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold mb-0 text-dark"><i
+                                    class="bi bi-person-plus-fill text-warning me-2"></i>Recent Reservations</h6>
+                            <a :href="`/reservation-index/${landlord_id}`"
+                                class="text-decoration-none small fw-bold">View All</a>
                         </div>
-                    </a>
+                        <div class="table-responsive px-3 pb-3">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr class="extra-small text-uppercase text-muted">
+                                        <th>Name</th>
+                                        <th class="text-end">Room</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="tenant in reservations.slice(0, 3)" :key="tenant.reservationID">
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ tenant.firstname }} {{ tenant.lastname }}
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <span
+                                                class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">
+                                                Room {{ tenant.room?.roomNumber ?? 'N/A' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-
         </div>
     </div>
 </template>
+
 <script>
 import axios from 'axios';
 import LineChart from './chart/LineChart.vue';
@@ -180,6 +220,7 @@ import DoughnutChart from './chart/DoughnuChart.vue';
 import Loader from '@/components/loader.vue';
 import NotificationList from '@/components/notifications.vue';
 import { Title } from 'chart.js';
+import { get } from 'lodash';
 
 
 
@@ -201,12 +242,14 @@ export default
                 reservations: [],
                 notifications: [],
                 rooms: [],
+                dorms: [],
+                selectedDorm: null,
                 bookings: [],
                 newDate: '',
                 today: '',
                 totalTenants: 0,
                 availableBeds: 0,
-                totalDormProfit: 0,
+                totalRoomProfit: 0,
                 chartData: null,
                 chartOptions: {
                     responsive: true,
@@ -270,10 +313,11 @@ export default
                     await Promise.all([
                         this.getTotalTenants(),
                         this.getAvailableBeds(),
-                        this.getTenantsList(),
+                        this.getReservationList(),
                         this.getBookingList(),
-                        this.getDormProfits(),
-                        this.getAllprofits()
+                        this.getRoomProfits(),
+                        this.getGenderDistribution(),
+                        this.getDormID()
                     ]);
 
                 }
@@ -286,59 +330,89 @@ export default
                 }
 
             },
-            async getTotalTenants() {
+            selectDorm(dorm) {
+                this.selectedDorm = dorm;
+                // Call your function to fetch room profits for this dorm
+                this.getRoomProfits(dorm.dormID);
+                this.getGenderDistribution(dorm.dormID);
+                this.getTotalTenants(dorm.dormID);
+                this.getAvailableBeds(dorm.dormID);
+                this.getReservationList(dorm.dormID);
+                this.getBookingList(dorm.dormID);
+            },
+            async getTotalTenants(dorm_id = null) {
                 try {
-                    const response = await axios.get(`/get/total-tenants/${this.landlord_id}`, {
-                        params: { date: this.newDate }
-                    });
+                    // Build params object
+                    const params = { date: this.newDate };
+                    if (dorm_id) {
+                        params.dorm_id = dorm_id;
+                    }
+
+                    const response = await axios.get(`/get/total-tenants/${this.landlord_id}`, { params });
                     this.totalTenants = response.data.total_tenants;
                 } catch (error) {
                     console.error('Failed to fetch total tenants:', error);
+                    this.totalTenants = 0;
                 }
             },
-            async getAvailableBeds() {
+
+            async getAvailableBeds(dorm_id = null) {
                 try {
-                    const response = await axios.get(`/get/available-beds/${this.landlord_id}`, {
-                        params: { date: this.newDate }
-                    });
+                    // Build params object
+                    const params = { date: this.newDate };
+                    if (dorm_id) {
+                        params.dorm_id = dorm_id;
+                    }
+
+                    const response = await axios.get(`/get/available-beds/${this.landlord_id}`, { params });
                     this.availableBeds = response.data.available_beds;
                 } catch (error) {
                     console.error('Failed to fetch available beds:', error);
                 }
             },
-            async getTenantsList() {
+            async getReservationList(dorm_id = null) {
                 try {
                     const response = await axios.get(`/get/reservation-list/${this.landlord_id}`, {
-                        params: { date: this.newDate }
+                        params: { date: this.newDate, dorm_id }
                     });
                     this.reservations = response.data.reservations;
                 } catch (error) {
                     console.error('Failed to fetch tenant list:', error);
                 }
             },
-            async getBookingList() {
+            async getBookingList(dorm_id = null) {
                 try {
                     const response = await axios.get(`/get/booking-list/${this.landlord_id}`, {
-                        params: { date: this.newDate }
+                        params: { date: this.newDate, dorm_id }
                     });
                     this.bookings = response.data.bookings;
                 } catch (error) {
                     console.error('Failed to fetch booking list:', error);
                 }
             },
-            async getDormProfits() {
+            async getDormID() {
                 try {
-                    const response = await axios.get(`/get/dorm-profits/${this.landlord_id}`, {
-                        params: { date: this.newDate }
-                    });
-                    const dorms = response.data.data;
+                    const response = await axios.get(`/get/dorm-id/${this.landlord_id}`);
+                    this.dorms = response.data.dorms;
+                } catch (error) {
+                    console.error('Failed to fetch dorm IDs:', error);
+                }
+            },
+
+            async getRoomProfits(dorm_id = null) {
+                try {
+                    const params = { date: this.newDate };
+                    if (dorm_id) params.dorm_id = dorm_id;
+
+                    const response = await axios.get(`/get/room-profits/${this.landlord_id}`, { params });
+                    const rooms = response.data.data;
 
                     this.chartData = {
-                        labels: dorms.map(d => d.dormName),
+                        labels: rooms.map(r => r.roomNumber), // ← roomNumber, dili roomName
                         datasets: [
                             {
-                                label: 'Dorm Profits',
-                                data: dorms.map(d => d.profit),
+                                label: 'Room Profits',
+                                data: rooms.map(r => r.profit), // ← profit field
                                 borderColor: '#2196f3',
                                 tension: 0.4,
                                 fill: false
@@ -346,55 +420,49 @@ export default
                         ]
                     };
 
-                    this.totalDormProfit = response.data.total_profit; // ← set this
-
+                    this.totalRoomProfit = response.data.total_profit;
                 } catch (error) {
-                    console.error('Error fetching dorm profits:', error);
+                    console.error('Error fetching room profits:', error);
                 }
             },
-            async getAllprofits() {
-                // Optional: show loading state
+            async getGenderDistribution(dorm_id = null) {
                 try {
                     this.$refs.loader.loading = true;
 
-                    const response = await axios.get(`/get/all-profits/${this.landlord_id}`, {
-                        params: { date: this.newDate }
+                    const response = await axios.get(`/get/gender-distribution/${this.landlord_id}`, {
+                        params: {
+                            date: this.newDate,
+                            dorm_id: dorm_id
+                         }
                     });
 
-                    // ✅ Safe guard — make sure we always have an array
-                    const bookings = Array.isArray(response.data?.data) ? response.data.data : [];
+                    const genders = Array.isArray(response.data?.data) ? response.data.data : [];
 
-                    if (bookings.length === 0) {
-                        // Fallback data to show an empty chart
+                    if (genders.length === 0) {
                         this.bookingChartData = {
                             labels: ["No Data"],
                             datasets: [
                                 {
-                                    label: "Profits",
-                                    data: [1], // a dummy value so the chart renders
+                                    label: "Gender Distribution",
+                                    data: [1],
                                     backgroundColor: ["#e0e0e0"],
                                     hoverOffset: 4
                                 }
                             ]
                         };
-                        this.totalDormProfit = 0;
                         return;
                     }
 
+                    const labels = genders.map(item => item.gender || "Unknown");
+                    const data = genders.map(item => item.count || 0);
 
-                    const labels = bookings.map(item => item.dormName ?? "Unknown Dorm");
-                    const data = bookings.map(item => Number(item.totalProfit) || 0);
-
-                    const backgroundColors = [
-                        "#2196f3", "#9c27b0", "#ff9800", "#4caf50", "#e91e63", "#00bcd4",
-                        "#795548", "#607d8b", "#ffc107", "#8bc34a"
-                    ];
+                    const backgroundColors = ["#2196f3", "#e91e63", "#ff9800", "#4caf50", "#9c27b0"];
 
                     this.bookingChartData = {
                         labels,
                         datasets: [
                             {
-                                label: "Profits",
+                                label: "Gender Distribution",
                                 data,
                                 backgroundColor: backgroundColors.slice(0, data.length),
                                 hoverOffset: 4
@@ -402,16 +470,10 @@ export default
                         ]
                     };
 
-                    // ✅ Always calculate safely
-                    this.totalDormProfit = data.reduce((acc, val) => acc + val, 0);
-
                 } catch (error) {
-                    console.error("❌ Failed to fetch booking profits:", error);
-                    // Reset state on error
+                    console.error("❌ Failed to fetch gender distribution:", error);
                     this.bookingChartData = { labels: [], datasets: [] };
-                    this.data = 0;
                 } finally {
-                    // Optional: hide loading state
                     this.$refs.loader.loading = false;
                 }
             },

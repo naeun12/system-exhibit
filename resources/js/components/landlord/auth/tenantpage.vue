@@ -4,64 +4,81 @@
     <Toastcomponents ref="toast" />
     <div class="p-4 mt-4 mb-3">
         <!-- Search Bar -->
-        <div class="mb-3 w-100">
-            <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid #4edce2;">
-                <span class="input-group-text bg-white border-0">
-                    <i class="bi bi-search text-primary"></i>
-                </span>
-                <input type="text" class="form-control border-0 shadow-none" placeholder="Search Tenant's name"
-                    aria-label="Search Tenant" v-model="searchTerm" @input="searchTenants" />
+        <div class="bg-white p-3 rounded-4 shadow-sm border border-light-subtle mb-4">
+            <div class="row g-3 align-items-center">
+
+                <div class="col-12 col-xl-4">
+                    <div class="input-group shadow-none rounded-pill overflow-hidden border"
+                        style="border-color: #4edce2 !important;">
+                        <span class="input-group-text bg-white border-0 ps-3">
+                            <i class="bi bi-search text-info"></i>
+                        </span>
+                        <input type="text" class="form-control border-0 shadow-none py-2"
+                            placeholder="Search Tenant's name..." v-model="searchTerm" @input="searchTenants" />
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="d-flex gap-2">
+                        <div class="input-group rounded-3 border flex-grow-1" style="border-color: #4edce2 !important;">
+                            <span class="input-group-text bg-white border-0 text-muted small"><i
+                                    class="bi bi-building"></i></span>
+                            <select class="form-select border-0 shadow-none py-2 small fw-semibold"
+                                v-model="selectedDormId" @change="filterDorms">
+                                <option value="" disabled>Select Dorm</option>
+                                <option value="all">All Dorms</option>
+                                <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
+                                    {{ dorm.dormName }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="input-group rounded-3 border flex-grow-1" style="border-color: #4edce2 !important;">
+                            <span class="input-group-text bg-white border-0 text-muted small"><i
+                                    class="bi bi-calendar-event"></i></span>
+                            <input type="date" class="form-control border-0 shadow-none py-2 small" v-model="startDate"
+                                @change="filterByDate" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4 text-md-end">
+                    <div class="d-flex gap-2 justify-content-md-end">
+                        <button
+                            class="btn btn-success rounded-3 px-3 py-2 fw-bold shadow-sm d-flex align-items-center gap-2"
+                            @click="viewMoveInTenants">
+                            <i class="bi bi-house-check"></i>
+                            <span class="d-none d-sm-inline">Move-in Tenants</span>
+                        </button>
+
+                        <div class="dropdown">
+                            <button
+                                class="btn btn-primary rounded-3 px-3 py-2 fw-bold shadow-sm dropdown-toggle d-flex align-items-center gap-2"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-file-earmark-bar-graph"></i>
+                                <span class="d-none d-sm-inline">Reports</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 mt-2">
+                                <li>
+                                    <button class="dropdown-item py-2" @click="downloadReport">
+                                        <i class="bi bi-person-check text-primary me-2"></i> Active Tenant Report
+                                    </button>
+                                </li>
+                                <li>
+                                    <button class="dropdown-item py-2" @click="extensionReport">
+                                        <i class="bi bi-credit-card text-success me-2"></i> Extension Payment Report
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
 
         <!-- Filters & Buttons Row -->
-        <div class="d-flex flex-column flex-md-row flex-wrap gap-3 align-items-stretch">
-            <!-- Dorm & Date Pickers -->
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <!-- Dorm Select -->
-                <div class="d-flex align-items-center px-2 py-1 rounded shadow-sm"
-                    style="border: 1px solid #4edce2; min-width: 250px; width: 100%;">
-                    <select id="dormSelect" class="form-select border-0 shadow-none w-100" v-model="selectedDormId"
-                        @change="filterDorms">
-                        <option value="" disabled>Select Dorm</option>
-                        <option value="all">All Dorms</option>
-                        <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
-                            {{ dorm.dormName }} (ID: {{ dorm.dormID }})
-                        </option>
-                    </select>
-                </div>
-                <!-- Date Picker -->
-                <div class="d-flex align-items-center px-2 py-1 rounded shadow-sm"
-                    style="border: 1px solid #4edce2; min-width: 200px; width: 100%;">
-                    <input type="date" class="form-control border-0 shadow-none w-100" v-model="startDate"
-                        @change="filterByDate" />
-                </div>
-            </div>
-
-
-            <!-- Action Buttons -->
-            <div class="ms-md-auto d-flex flex-wrap gap-2 justify-content-end w-100">
-                <button
-                    class="btn btn-success px-3 py-2 shadow-sm fw-semibold d-flex align-items-center gap-2 w-100 w-md-auto"
-                    @click="viewMoveInTenants">
-                    <i class="bi bi-house-check fs-5"></i>
-                    <span class="text-nowrap">Confirmed Move-in Tenant</span>
-                </button>
-                <button
-                    class="btn btn-primary px-3 py-2 shadow-sm fw-semibold d-flex align-items-center gap-2 w-100 w-md-auto"
-                    @click="downloadReport">
-                    <i class="bi bi-file-earmark-text fs-5"></i>
-                    <span class="text-nowrap">Generate Active Tenant Report</span>
-                </button>
-                <button
-                    class="btn btn-secondary px-3 py-2 shadow-sm fw-semibold d-flex align-items-center gap-2 w-100 w-md-auto"
-                    @click="extensionReport">
-                    <i class="bi bi-file-earmark-text fs-5"></i>
-                    <span class="text-nowrap">Generate Extension Payment Report</span>
-                </button>
-            </div>
-        </div>
+      
 
 
         <!-- Confirmed Move-in Modal -->
@@ -161,243 +178,280 @@
 
 
         <!-- No Tenants Message -->
-        <div v-if="!tenants.length" class="d-flex flex-column justify-content-center align-items-center"
-            style="height: 200px;">
-            <i class="bi bi-emoji-frown mb-2" style="font-size: 2rem; color: #6c757d;"></i>
-            <p class="text-muted fw-bold">No Tenant found.</p>
+        <div v-if="!tenants.length" class="d-flex flex-column justify-content-center align-items-center py-5">
+            <div class="bg-light rounded-circle p-4 mb-3">
+                <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+            </div>
+            <h5 class="text-secondary fw-bold">No Tenants Found</h5>
+            <p class="text-muted small">We couldn't find any tenants matching your current filters.</p>
         </div>
 
+        <div class="card border-0 shadow-sm mt-4 overflow-hidden" style="border-radius: 15px;">
+            <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
 
-        <!-- TENANT LIST - NOW RESPONSIVE -->
-        <div class="container-fluid bg-white rounded shadow-sm mt-4 px-1 px-md-3"
-            style="border:1px solid #4edce2; max-height: 700px; overflow-y: auto;">
-            <!-- Desktop Header -->
-            <div class="d-none d-md-flex fw-bold bg-info text-white text-center py-2 rounded-top">
-                <div class="col-1">#</div>
-                <div class="col-2 text-start ps-3">Tenant Name</div>
-                <div class="col-3 text-start ps-3">Email</div>
-                <div class="col-2 text-start ps-3">Dorm Name</div>
-                <div class="col-1">Room No</div>
-                <div class="col-2">Status</div>
-                <div class="col-1">Actions</div>
-            </div>
+                <table class="table table-hover align-middle mb-0 d-none d-md-table">
+                    <thead class="bg-info text-white sticky-top">
+                        <tr class="text-center">
+                            <th class="py-3 ps-4 text-start" style="width: 80px;">ID</th>
+                            <th class="py-3 text-start">Tenant Details</th>
+                            <th class="py-3 text-start">Dormitory</th>
+                            <th class="py-3">Room</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3 pe-4" style="width: 120px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="tenant in tenants" :key="tenant.approvedID" class="text-center transition-all">
+                            <td class="ps-4 text-start text-muted fw-bold">#{{ tenant.approvedID }}</td>
+                            <td class="text-start">
+                                <div class="d-flex flex-column">
+                                    <span class="fw-bold text-dark">{{ tenant.firstname }} {{ tenant.lastname }}</span>
+                                    <small class="text-muted"><i class="bi bi-envelope me-1"></i>{{ tenant.contactEmail
+                                        }}</small>
+                                </div>
+                            </td>
+                            <td class="text-start">
+                                <span class="badge bg-light text-dark border fw-medium px-2 py-1">
+                                    <i class="bi bi-building me-1 text-info"></i>
+                                    {{ tenant.room?.dorm?.dormName ?? 'N/A' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="fw-bold text-info">Room {{ tenant.room?.roomNumber ?? 'N/A' }}</span>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 text-uppercase" style="font-size: 0.7rem;"
+                                    :class="{
+                                        'bg-success-subtle text-success border border-success': tenant.status === 'active',
+                                        'bg-secondary-subtle text-secondary border border-secondary': tenant.status === 'moved_out',
+                                        'bg-warning-subtle text-warning-emphasis border border-warning': tenant.status === 'pending_moveout',
+                                        'bg-info-subtle text-info border border-info': tenant.status === 'transferring',
+                                    }">
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>
+                                    {{ tenant.status?.replace('_', ' ') }}
+                                </span>
+                            </td>
+                            <td class="pe-4">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button class="btn btn-sm btn-light border text-primary shadow-sm"
+                                        @click="displaytenantInformation(tenant.approvedID)" title="View Profile">
+                                        <i class="bi bi-person-lines-fill"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light border text-danger shadow-sm"
+                                        @click="softDelete(tenant)" title="Archive Tenant">
+                                        <i class="bi bi-archive"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
 
+                <div class="d-md-none p-2 bg-light">
+                    <div v-for="tenant in tenants" :key="tenant.approvedID"
+                        class="card border-0 shadow-sm mb-3 rounded-4">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center me-2"
+                                        style="width: 40px; height: 40px;">
+                                        <span class="fw-bold small">{{ tenant.firstname[0] }}{{ tenant.lastname[0]
+                                            }}</span>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold">{{ tenant.firstname }} {{ tenant.lastname }}</h6>
+                                        <small class="text-muted">#{{ tenant.approvedID }}</small>
+                                    </div>
+                                </div>
+                                <span class="badge rounded-pill px-2 py-1 small" :class="{
+                                    'bg-success text-white': tenant.status === 'active',
+                                    'bg-secondary text-white': tenant.status === 'moved_out',
+                                    'bg-warning text-dark': tenant.status === 'pending_moveout',
+                                    'bg-info text-white': tenant.status === 'transferring',
+                                }">
+                                    {{ tenant.status?.replace('_', ' ').toUpperCase() }}
+                                </span>
+                            </div>
 
-            <!-- Tenant Rows -->
-            <div v-for="tenant in tenants" :key="tenant.approvedID">
-                <!-- Desktop Row -->
-                <div class="d-none d-md-flex text-center align-items-center border-bottom py-2">
-                    <div class="col-1">{{ tenant.approvedID }}</div>
-                    <div class="col-2 text-start ps-3">{{ tenant.firstname }} {{ tenant.lastname }}</div>
-                    <div class="col-3 text-start ps-3">{{ tenant.contactEmail }}</div>
-                    <div class="col-2 text-start ps-3">{{ tenant.room?.dorm?.dormName ?? 'N/A' }}</div>
-                    <div class="col-1">{{ tenant.room?.roomNumber ?? 'N/A' }}</div>
-                    <div class="col-2">
-                        <span class="badge rounded-pill px-3 py-2" :class="{
-                            'bg-success text-white': tenant.status === 'active',
-                            'bg-secondary text-white': tenant.status === 'moved_out',
-                            'bg-warning text-dark': tenant.status === 'pending_moveout',
-                            'bg-info text-white': tenant.status === 'transferring',
-                        }">
-                            {{ tenant.status?.replace('_', ' ').toUpperCase() }}
-                        </span>
-                    </div>
-                    <div class="col-1 d-flex justify-content-center">
-                        <button class="btn btn-sm btn-outline-primary"
-                            @click="displaytenantInformation(tenant.approvedID)" title="View">
-                            <i class="bi bi-eye"></i>
-                        </button>
-                        <button class="btn btn-sm btn-outline-danger ms-2" @click="softDelete(tenant)" title="Delete">
-                            <i class="bi bi-trash"></i>
-                        </button>
+                            <div class="bg-light rounded-3 p-3 mb-3 small">
+                                <div class="mb-1"><i class="bi bi-envelope text-muted me-2"></i>{{ tenant.contactEmail
+                                    }}</div>
+                                <div class="mb-1"><i class="bi bi-building text-muted me-2"></i>{{
+                                    tenant.room?.dorm?.dormName ?? 'N/A' }}</div>
+                                <div><i class="bi bi-door-open text-muted me-2"></i>Room {{ tenant.room?.roomNumber ??
+                                    'N/A' }}</div>
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <button class="btn btn-outline-primary w-100 rounded-3 btn-sm py-2"
+                                        @click="displaytenantInformation(tenant.approvedID)">
+                                        <i class="bi bi-eye me-1"></i> Details
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-outline-danger w-100 rounded-3 btn-sm py-2"
+                                        @click="softDelete(tenant)">
+                                        <i class="bi bi-trash me-1"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-
-                <!-- Mobile Card -->
-                <div class="d-md-none card border rounded-3 mb-2 shadow-sm">
-                    <div class="card-body p-3">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h6 class="mb-1 fw-bold">{{ tenant.firstname }} {{ tenant.lastname }}</h6>
-                            <span class="badge rounded-pill px-2 py-1" :class="{
-                                'bg-success text-white': tenant.status === 'active',
-                                'bg-secondary text-white': tenant.status === 'moved_out',
-                                'bg-warning text-dark': tenant.status === 'pending_moveout',
-                                'bg-info text-white': tenant.status === 'transferring',
-                            }">
-                                {{ tenant.status?.replace('_', ' ').toUpperCase() }}
-                            </span>
-                        </div>
-                        <p class="mb-1"><strong>Email:</strong> {{ tenant.contactEmail }}</p>
-                        <p class="mb-1"><strong>Dorm:</strong> {{ tenant.room?.dorm?.dormName ?? 'N/A' }}</p>
-                        <p class="mb-2"><strong>Room:</strong> {{ tenant.room?.roomNumber ?? 'N/A' }}</p>
-                        <div class="d-flex justify-content-end gap-2 mt-2">
-                            <button class="btn btn-sm btn-outline-primary"
-                                @click="displaytenantInformation(tenant.approvedID)" title="View">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger" @click="softDelete(tenant)" title="Delete">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
 
         <!-- Tenant Info Modal -->
-        <div v-if="VisibleTenantModal" class="modal fade show d-block rounded-3" style="background: rgba(0, 0, 0, 0.5);"
-            tabindex="-1">
-            <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content shadow-lg rounded-4 border-0">
-                    <div class="modal-header bg-info border-bottom-0">
-                        <h5 class="modal-title text-white fw-bold">🧾 Tenants Information</h5>
-                        <button type="button" class="btn-close text-white" @click="VisibleTenantModal = false"></button>
-                    </div>
-                    <div class="modal-body px-3 px-md-5">
-                        <div class="text-center mb-4">
-                            <img :src="selectedtenant.pictureID"
-                                class="rounded-circle border border-3 border-light shadow-sm"
-                                style="width: 120px; height: 120px; object-fit: cover;" />
-                            <p class="mt-3">
-                                <span class="badge rounded-pill px-3 py-2 fs-6" :class="{
-                                    'bg-success text-white': tenantStatus === 'active',
-                                    'bg-secondary text-white': tenantStatus === 'moved_out',
-                                    'bg-warning text-dark': tenantStatus === 'pending_moveout',
-                                    'bg-info text-white': tenantStatus === 'transferring',
-                                }">
-                                    {{ tenantStatus?.replace('_', ' ').toUpperCase() }}
-                                </span>
-                            </p>
+       <div v-if="VisibleTenantModal" class="modal fade show d-block" style="background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content shadow-lg rounded-4 border-0">
+            
+            <div class="modal-header bg-info bg-gradient border-bottom-0 py-3 px-4">
+                <h5 class="modal-title text-white fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-person-badge-fill"></i> Tenant Profile Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" @click="VisibleTenantModal = false"></button>
+            </div>
+
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <div class="col-lg-4 bg-light border-end p-4 text-center">
+                        <div class="position-relative d-inline-block mb-3">
+                            <img :src="selectedtenant.pictureID" 
+                                 class="rounded-circle shadow border border-4 border-white" 
+                                 style="width: 150px; height: 150px; object-fit: cover;" />
+                            <span class="position-absolute bottom-0 end-0 p-2 bg-white rounded-circle shadow-sm">
+                                <i class="bi bi-camera-fill text-info"></i>
+                            </span>
                         </div>
-                        <div class="row g-3 g-md-4">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-person-fill me-2"></i>First Name</label>
-                                    <input type="text" class="form-control" v-model="selectedtenant.firstname" />
-                                    <p v-if="errors.firstname" class="text-danger small mt-1">{{ errors.firstname[0] }}
-                                    </p>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-123 me-2"></i>Age</label>
-                                    <input type="number" class="form-control" v-model="selectedtenant.age" />
-                                    <p v-if="errors.age" class="text-danger small mt-1">{{ errors.age[0] }}</p>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-envelope-fill me-2"></i>Email</label>
-                                    <input type="email" class="form-control" v-model="selectedtenant.contactEmail" />
-                                    <p v-if="errors.contactEmail" class="text-danger small mt-1">{{
-                                        errors.contactEmail[0] }}</p>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-building me-2"></i> Dorm Name</label>
-                                    <select v-model="selectedDormId" class="form-select">
-                                        <option disabled value="">Select Dorm</option>
-                                        <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
-                                            {{ dorm.dormName }}
-                                        </option>
-                                    </select>
-                                    <div v-if="tenantStatus === 'transferring'" class="mt-2">
-                                        <button class="btn btn-primary w-100 rounded-3" @click="onDormChange()">Change
-                                            Room</button>
-                                    </div>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-geo-alt-fill me-2"></i>Dorm
-                                        Address</label>
-                                    <input type="text" class="form-control" :value="selectedDorm.address" readonly />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-calendar-x me-2"></i> Move-In Date</label>
-                                    <input type="text" class="form-control"
-                                        :value="formatDate(selectedtenant.moveInDate)" readonly />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-door-closed-fill me-2"></i>Room
-                                        Number</label>
-                                    <input type="text" class="form-control" :value="selectedtenant?.room?.roomNumber"
-                                        readonly />
-                                </div>
+                        <h4 class="fw-bold text-dark mb-1">{{ selectedtenant.firstname }} {{ selectedtenant.lastname }}</h4>
+                        <p class="text-muted small mb-3">Tenant ID: #{{ selectedtenant.approvedID }}</p>
+                        
+                        <div class="d-grid gap-2">
+                            <span class="badge rounded-pill py-2 fs-6 shadow-sm" :class="{
+                                'bg-success': tenantStatus === 'active',
+                                'bg-secondary': tenantStatus === 'moved_out',
+                                'bg-warning text-dark': tenantStatus === 'pending_moveout',
+                                'bg-info': tenantStatus === 'transferring',
+                            }">
+                                {{ tenantStatus?.replace('_', ' ').toUpperCase() }}
+                            </span>
+                        </div>
+
+                        <hr class="my-4 text-muted opacity-25">
+                        
+                        <div class="row text-start g-3">
+                            <div class="col-6">
+                                <label class="text-muted small d-block">Monthly Rent</label>
+                                <span class="fw-bold text-success">₱ {{ selectedtenant.room?.price }}</span>
                             </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-person-fill me-2"></i>Last Name</label>
-                                    <input type="text" class="form-control" v-model="selectedtenant.lastname" />
-                                    <p v-if="errors.lastname" class="text-danger small mt-1">{{ errors.lastname[0] }}
-                                    </p>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-gender-ambiguous me-2"></i>Gender</label>
-                                    <select class="form-select" v-model="selectedtenant.gender">
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                    </select>
-                                    <p v-if="errors.gender" class="text-danger small mt-1">{{ errors.gender[0] }}</p>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-telephone-fill me-2"></i>Contact
-                                        Number</label>
-                                    <input type="text" class="form-control" v-model="selectedtenant.contactNumber" />
-                                    <p v-if="errors.contactNumber" class="text-danger small mt-1">{{
-                                        errors.contactNumber[0] }}</p>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-house-door-fill me-2"></i>Room
-                                        Type</label>
-                                    <input type="text" class="form-control" :value="selectedtenant?.room?.roomType"
-                                        readonly />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-currency-dollar me-2"></i>Monthly
-                                        Rent</label>
-                                    <input type="text" class="form-control" :value="'₱ ' + selectedtenant.room?.price"
-                                        readonly />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label"><i class="bi bi-calendar-x me-2"></i> Move-Out
-                                        Date</label>
-                                    <input type="text" class="form-control"
-                                        :value="formatDate(selectedtenant.moveOutDate)" readonly />
-                                </div>
-                                <div class="mb-3">
-                                    <label for="status" class="form-label"><i
-                                            class="bi bi-person-check-fill me-2"></i>Status</label>
-                                    <select v-model="selectedtenant.status" id="status" class="form-select">
-                                        <option value="active">Active</option>
-                                        <option value="moved_out">Moved Out</option>
-                                        <option value="pending_moveout">Pending Move Out</option>
-                                        <option value="transferring">Transferring</option>
-                                    </select>
-                                </div>
+                            <div class="col-6">
+                                <label class="text-muted small d-block">Room No.</label>
+                                <span class="fw-bold text-info">{{ selectedtenant?.room?.roomNumber }}</span>
                             </div>
-                            <StatusAlert :status="tenantStatus" role="Landlord" />
                         </div>
                     </div>
-                    <div
-                        class="modal-footer justify-content-between bg-light border-top-0 px-3 px-md-4 py-3 flex-column flex-md-row gap-2">
-                        <button class="btn btn-outline-primary w-100 w-md-auto" @click="messagePage(selectedtenant)">💬
-                            Message Tenant</button>
-                        <div class="d-flex gap-2 w-100 w-md-auto">
-                            <button v-if="selectedtenant.notifyRent === 0" @click="notifyTenant(selectedtenant)"
-                                class="btn btn-outline-success w-100">
-                                📩 Notify Tenant about Rent Extension
+
+                    <div class="col-lg-8 p-4 p-md-5">
+                        <StatusAlert :status="tenantStatus" role="Landlord" class="mb-4" />
+                        
+                        <h6 class="text-info fw-bold mb-3 border-bottom pb-2">Personal Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">First Name</label>
+                                <input type="text" class="form-control bg-light border-0 shadow-none py-2" v-model="selectedtenant.firstname" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Last Name</label>
+                                <input type="text" class="form-control bg-light border-0 shadow-none py-2" v-model="selectedtenant.lastname" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Age</label>
+                                <input type="number" class="form-control bg-light border-0 py-2" v-model="selectedtenant.age" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Gender</label>
+                                <select class="form-select bg-light border-0 py-2" v-model="selectedtenant.gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Contact Number</label>
+                                <input type="text" class="form-control bg-light border-0 py-2" v-model="selectedtenant.contactNumber" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Email Address</label>
+                                <input type="email" class="form-control bg-light border-0 py-2" v-model="selectedtenant.contactEmail" />
+                            </div>
+                        </div>
+
+                        <h6 class="text-info fw-bold mb-3 border-bottom pb-2">Lease & Location</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Select Dormitory</label>
+                                <select v-model="selectedDormId" class="form-select border-info-subtle py-2">
+                                    <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">{{ dorm.dormName }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Lease Status</label>
+                                <select v-model="selectedtenant.status" class="form-select border-info-subtle py-2">
+                                    <option value="active">Active</option>
+                                    <option value="moved_out">Moved Out</option>
+                                    <option value="pending_moveout">Pending Move Out</option>
+                                    <option value="transferring">Transferring</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Move-In Date</label>
+                                <input type="text" class="form-control border-0 py-2" :value="formatDate(selectedtenant.moveInDate)" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Move-Out Date</label>
+                                <input type="text" class="form-control border-0 py-2" :value="formatDate(selectedtenant.moveOutDate)" readonly />
+                            </div>
+                        </div>
+                        
+                        <div v-if="tenantStatus === 'transferring'" class="mt-4">
+                            <button class="btn btn-primary w-100 rounded-pill shadow-sm py-2" @click="onDormChange()">
+                                <i class="bi bi-arrow-left-right me-2"></i>Process Room Transfer
                             </button>
-                            <button v-else-if="selectedtenant.notifyRent === 1"
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light border-top-0 px-4 py-3">
+                <div class="d-flex flex-wrap justify-content-between w-100 gap-3">
+                    <button class="btn btn-outline-primary px-4 rounded-3 d-flex align-items-center gap-2" @click="messagePage(selectedtenant)">
+                        <i class="bi bi-chat-dots"></i> Message Tenant
+                    </button>
+                    
+                    <div class="d-flex gap-2">
+                        <button v-if="selectedtenant.notifyRent === 0" @click="notifyTenant(selectedtenant)"
+                                class="btn btn-success px-4 rounded-3">
+                            <i class="bi bi-bell-fill me-2"></i> Notify Extension
+                        </button>
+                        <button v-else-if="selectedtenant.notifyRent === 1"
                                 @click="btnViewTenantPaymentModal(selectedtenant)"
-                                class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2">
-                                <i class="bi bi-receipt"></i>
-                                <span>View Tenant Payment</span>
-                            </button>
-                        </div>
-                        <button class="btn btn-outline-secondary w-100 w-md-auto" @click="updateTenantInformation">
-                            Update Tenant Information
+                                class="btn btn-primary px-4 rounded-3">
+                            <i class="bi bi-receipt me-2"></i> View Payment
+                        </button>
+
+                        <button class="btn btn-info text-white px-4 rounded-3 fw-bold shadow-sm" @click="updateTenantInformation">
+                            Save Changes
                         </button>
                     </div>
                 </div>
             </div>
-            <Toastcomponents ref="toast" />
         </div>
+    </div>
+    <Toastcomponents ref="toast" />
+</div>
 
 
         <!-- Room Modal -->
@@ -495,91 +549,120 @@
 
 
         <!-- Tenant Payment Modal -->
-        <div v-if="viewtenantpaymentModal" class="modal d-block modal-lg modal-dialog-centered" tabindex="-1">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
-                    <div class="modal-header bg-info text-white rounded-top-4">
-                        <h5 class="modal-title fw-semibold">
-                            <i class="bi bi-house-door me-2"></i> Tenant Extension Payment
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white"
-                            @click="viewtenantpaymentModal = false"></button>
-                    </div>
-                    <div class="modal-body p-3 p-md-4">
-                        <div v-if="tenantpayment.paymentOption === 'online'" class="p-2 p-md-4">
-                            <h5 class="fw-semibold text-primary mb-3"><i class="bi bi-wallet2 me-2"></i> Online Payment
-                            </h5>
-                            <p class="small text-muted mb-3">The tenant has submitted an online payment. Please review
-                                the details and verify.</p>
-                            <div class="text-center mb-3">
+        <div v-if="viewtenantpaymentModal" class="modal fade show d-block" style="background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+            
+            <div class="modal-header bg-info bg-gradient text-white border-bottom-0 py-3">
+                <h5 class="modal-title fw-bold d-flex align-items-center">
+                    <i class="bi bi-shield-check me-2"></i> Payment Verification
+                </h5>
+                <button type="button" class="btn-close btn-close-white" @click="viewtenantpaymentModal = false"></button>
+            </div>
+
+            <div class="modal-body p-0 bg-light">
+                
+                <div v-if="tenantpayment.paymentOption === 'online'">
+                    <div class="row g-0">
+                        <div class="col-md-5 bg-dark d-flex flex-column align-items-center justify-content-center p-4">
+                            <h6 class="text-white-50 small mb-3 text-uppercase fw-bold">Submitted Proof</h6>
+                            <div class="position-relative group">
                                 <img :src="tenantpayment?.payments?.[0]?.paymentImage || 'default-placeholder.png'"
-                                    alt="Payment Proof" class="img-fluid rounded shadow-sm border"
-                                    style="max-height: 300px; object-fit: contain;" />
-                                <p class="mt-2 small text-muted">Payment Screenshot / GCash Receipt</p>
-                            </div>
-                            <div class="card border-0 shadow-sm mb-3">
-                                <div class="card-body">
-                                    <p><i class="bi bi-person-circle text-primary me-2"></i> <strong>Tenant
-                                            Name:</strong> {{ tenantpayment.firstname }} {{ tenantpayment.lastname }}
-                                    </p>
-                                    <p><i class="bi bi-currency-dollar text-success me-2"></i> <strong>Amount:</strong>
-                                        ₱{{ tenantpayment?.payments?.[0]?.amount || 'N/A' }}</p>
+                                    alt="Payment Proof" class="img-fluid rounded shadow-lg border border-secondary"
+                                    style="max-height: 350px; object-fit: contain;" />
+                                <div class="mt-3 text-center">
+                                    <a :href="tenantpayment?.payments?.[0]?.paymentImage" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                                        <i class="bi bi-zoom-in me-1"></i> View Full Image
+                                    </a>
                                 </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold"><i
-                                        class="bi bi-calendar-plus text-primary me-2"></i> Extend Date</label>
-                                <input type="date" v-model="extensionDate"
-                                    :min="tenantpayment.moveOutDate.split(' ')[0]" class="form-control" />
-                                <small class="text-muted">Please select a new date later than the current move-out
-                                    date.</small>
-                            </div>
-                            <div class="d-grid gap-2 d-md-flex">
-                                <button class="btn btn-success flex-fill"
-                                    @click="updateOnlinePayment(tenantpayment?.payments?.[0], tenantpayment.approvedID, 'approved')">
-                                    <i class="bi bi-check-circle me-2"></i> Approve Payment
-                                </button>
-                                <button class="btn btn-danger flex-fill"
-                                    @click="updateOnlinePayment(tenantpayment?.payments?.[0], tenantpayment.approvedID, 'rejected')">
-                                    <i class="bi bi-x-circle me-2"></i> Reject Payment
-                                </button>
                             </div>
                         </div>
 
-
-                        <div v-if="tenantpayment.paymentOption === 'onsite'" class="p-2 p-md-4">
-                            <h5 class="fw-semibold mb-3"><i class="bi bi-cash-coin me-2 text-success"></i> Onsite
-                                Payment</h5>
-                            <div class="card shadow-sm border-0 rounded-4 mb-3">
-                                <div class="card-body">
-                                    <p><i class="bi bi-person-fill text-primary me-2"></i> <strong>Tenant Name:</strong>
-                                        {{ tenantpayment.firstname }} {{ tenantpayment.lastname }}</p>
-                                    <p><i class="bi bi-currency-exchange text-success me-2"></i> <strong>Room Monthly
-                                            Rate:</strong> ₱{{ tenantpayment?.room?.price }}</p>
-                                    <p><i class="bi bi-calendar-check-fill text-info me-2"></i> <strong>Move-out
-                                            Date:</strong> {{ formatDate(tenantpayment.moveOutDate) }}</p>
+                        <div class="col-md-7 p-4 bg-white">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3">
+                                    <i class="bi bi-wallet2 text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">Online Transaction</h5>
+                                    <small class="text-muted">Verify the GCash/Bank transfer below</small>
                                 </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold"><i
-                                        class="bi bi-calendar-plus text-primary me-2"></i> Extend Date</label>
+
+                            <div class="list-group list-group-flush mb-4">
+                                <div class="list-group-item px-0 py-2 border-0">
+                                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Tenant</small>
+                                    <span class="fw-semibold text-dark">{{ tenantpayment.firstname }} {{ tenantpayment.lastname }}</span>
+                                </div>
+                                <div class="list-group-item px-0 py-2 border-0">
+                                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Amount Paid</small>
+                                    <span class="fw-bold text-success fs-5">₱{{ tenantpayment?.payments?.[0]?.amount || '0.00' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-light p-3 rounded-3 mb-4">
+                                <label class="form-label fw-bold small"><i class="bi bi-calendar-event me-2 text-primary"></i>New Move-out Date</label>
                                 <input type="date" v-model="extensionDate"
-                                    :min="tenantpayment.moveOutDate.split(' ')[0]" class="form-control" />
-                                <small class="text-muted">Please select a new date later than the current move-out
-                                    date.</small>
+                                    :min="tenantpayment.moveOutDate.split(' ')[0]" class="form-control border-0 shadow-sm" />
+                                <div class="form-text mt-2 small">This date will update the tenant's lease record upon approval.</div>
                             </div>
-                            <div class="alert alert-warning mt-3 rounded-3 d-flex align-items-start">
-                                <i class="bi bi-info-circle-fill fs-5 me-2 mt-1"></i>
-                                <span>The tenant will pay <strong>personally</strong> to the landlord. (The landlord
-                                    will verify the payment)</span>
+
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <button class="btn btn-success w-100 py-2 fw-bold shadow-sm"
+                                        @click="updateOnlinePayment(tenantpayment?.payments?.[0], tenantpayment.approvedID, 'approved')">
+                                        APPROVE
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-outline-danger w-100 py-2 fw-bold"
+                                        @click="updateOnlinePayment(tenantpayment?.payments?.[0], tenantpayment.approvedID, 'rejected')">
+                                        REJECT
+                                    </button>
+                                </div>
                             </div>
-                            <button class="btn btn-success w-100"
-                                @click="updateExtension(tenantpayment.approvedID)">Update Extension</button>
                         </div>
                     </div>
                 </div>
+
+                <div v-if="tenantpayment.paymentOption === 'onsite'" class="p-4">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                        <div class="bg-success bg-opacity-10 p-4 text-center border-bottom border-success border-opacity-25">
+                            <i class="bi bi-cash-stack text-success fs-1 mb-2"></i>
+                            <h5 class="fw-bold text-success mb-0">Onsite Cash Payment</h5>
+                            <p class="text-muted small">Hand-to-hand transaction verification</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <div class="col-md-6 border-end">
+                                    <label class="text-muted small text-uppercase fw-bold">Tenant Name</label>
+                                    <p class="fw-bold text-dark">{{ tenantpayment.firstname }} {{ tenantpayment.lastname }}</p>
+                                    
+                                    <label class="text-muted small text-uppercase fw-bold mt-3">Monthly Rate</label>
+                                    <p class="fw-bold text-dark">₱{{ tenantpayment?.room?.price }}</p>
+                                </div>
+                                <div class="col-md-6 ps-md-4">
+                                    <label class="text-muted small text-uppercase fw-bold d-block mb-2">Set Extension Date</label>
+                                    <input type="date" v-model="extensionDate"
+                                        :min="tenantpayment.moveOutDate.split(' ')[0]" class="form-control border-2 shadow-none" style="border-color: #dee2e6;" />
+                                    <div class="alert alert-warning py-2 px-3 mt-3 border-0 small">
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Ensure you have received the cash before updating.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success w-100 py-3 fw-bold shadow rounded-3"
+                        @click="updateExtension(tenantpayment.approvedID)">
+                        <i class="bi bi-check2-all me-2"></i> Confirm Cash Receipt & Update Lease
+                    </button>
+                </div>
+
             </div>
         </div>
+    </div>
+</div>
     </div>
     <Modalconfirmation ref="modal" />
 </template>

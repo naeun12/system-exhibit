@@ -1,103 +1,134 @@
 <template>
     <Loader ref="loader" />
 
-    <div class="container-fluid vh-150 d-flex flex-column bg-light">
-        <div class="row flex-grow-1 h-100 overflow-hidden">
-            <!-- Sidebar -->
-            <div class="col-md-3 bg-white border-end shadow-sm d-flex flex-column">
-                <div class="p-3">
-                    <h5 class="fw-bold text-primary mb-3">Inbox</h5>
-                    <div class="list-group bg-transparent overflow-auto" style="max-height: 80vh;">
-                        <a v-for="convo in conversations" :key="convo.conversation_id" href="#"
-                            class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2 px-3 shadow-sm rounded mb-2 transition"
-                            :class="[
-                                convo.is_read === 0
-                                    ? 'bg-primary text-white'
-                                    : 'bg-info text-dark'
-                            ]" @click.prevent="selectConversation(convo)"
-                            style="border: none; cursor: pointer; position: relative;">
-                            <!-- Profile Picture -->
+    <div class="container-fluid vh-100 bg-light p-0 overflow-hidden">
+        <div class="row g-0 h-100">
+            <div class="col-md-3 bg-white border-end d-flex flex-column h-100 shadow-sm">
+                <div class="p-3 border-bottom bg-info bg-opacity-10">
+                    <h5 class="fw-bold text-dark mb-0 d-flex align-items-center">
+                        <i class="bi bi-chat-left-text-fill text-info me-2"></i> Messages
+                    </h5>
+                </div>
+
+                <div class="p-2 border-bottom">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control bg-light border-0 shadow-none"
+                            placeholder="Search conversations...">
+                    </div>
+                </div>
+
+                <div class="flex-grow-1 overflow-auto p-2 list-unstyled">
+                    <div v-for="convo in conversations" :key="convo.conversation_id"
+                        class="p-3 mb-2 rounded-3 cursor-pointer transition-all border shadow-sm position-relative"
+                        :class="convo.is_read === 0 ? 'bg-primary text-white border-primary' : 'bg-white text-dark border-light'"
+                        @click.prevent="selectConversation(convo)" style="cursor: pointer;">
+
+                        <div class="d-flex align-items-center gap-3">
                             <div class="position-relative">
-                                <img :src="convo.receiver_profile || 'default-profile.png'" alt="Profile"
-                                    class="rounded-circle border"
-                                    style="width: 48px; height: 48px; object-fit: cover;" />
-
-                                <!-- Red dot for unread -->
+                                <img :src="convo.receiver_profile || 'default-profile.png'"
+                                    class="rounded-circle border border-2 border-white shadow-sm"
+                                    style="width: 45px; height: 45px; object-fit: cover;" />
                                 <span v-if="convo.is_read === 0"
-                                    class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
-                                </span>
-
+                                    class="position-absolute bottom-0 end-0 p-1 bg-danger border border-2 border-white rounded-circle"></span>
                             </div>
 
-
-                            <!-- Conversation Details -->
-                            <div class="flex-grow-1 ms-2">
-                                <h6 class="mb-0 fw-semibold text-truncate">
-                                    {{ convo.receiver_name }}
-                                </h6>
-                                <small :class="convo.is_read === 0 ? 'fw-bold text-white-50' : 'text-dark'">
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0 fw-bold text-truncate" style="font-size: 0.95rem;">{{
+                                        convo.receiver_name }}</h6>
+                                </div>
+                                <p class="mb-0 small text-truncate opacity-75" style="font-size: 0.85rem;">
                                     {{ convo.last_message }}
-                                </small>
-                            </div>
-                        </a>
-
-                    </div>
-                </div>
-
-
-            </div>
-
-            <!-- Chat Area -->
-            <div class="col-md-9 d-flex flex-column p-3 bg-light">
-                <!-- Header -->
-                <div class="d-flex align-items-center bg-white shadow-sm rounded p-3 mb-3 border">
-                    <img :src="activeLandlord.profilePicUrl" alt="Landlord" class="rounded-circle me-3 border"
-                        style="width: 50px; height: 50px; object-fit: cover;" />
-
-
-                    <div>
-                        <h6 class="mb-0 fw-bold text-dark">
-                            {{ activeLandlord.firstname ? activeLandlord.firstname + ' ' + activeLandlord.lastname :
-                                'Loading...' }}
-                        </h6>
-                        <small class="text-muted">Tenant</small>
-                    </div>
-                </div>
-
-                <!-- Chat Messages -->
-                <!-- Chat Messages -->
-                <div ref="chatContainer" class="p-3 bg-white shadow-sm rounded border flex-grow-1 mb-3 overflow-auto"
-                    style="height: 600px;">
-                    <div v-for="msg in messages" :key="msg.id" class="d-flex mb-3"
-                        :class="msg.senderID === currentUserID ? 'justify-content-end text-end' : 'justify-content-start text-start'">
-                        <div class="d-flex align-items-end w-100"
-                            :class="msg.senderID === currentUserID ? 'flex-row-reverse' : ''">
-                            <div :class="msg.senderID === currentUserID ? 'bg-primary text-white' : 'bg-light text-dark'"
-                                class="rounded p-3 shadow-sm" style="max-width: 60%;">
-                                <p class="mb-1">{{ msg.message }}</p>
-                                <small class="text-secondary-50">
-                                    {{ formatRole(msg.senderRole) }} • {{ formatTime(msg.sentAt) }}
-                                </small>
+                                </p>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
+            <div class="col-md-9 d-flex flex-column h-100 bg-white shadow-inner">
+                <div class="p-3 bg-white border-bottom d-flex align-items-center justify-content-between shadow-sm z-1">
+                    <div class="d-flex align-items-center">
+                        <img :src="activeLandlord.profilePicUrl" class="rounded-circle me-3 border shadow-sm"
+                            style="width: 45px; height: 45px; object-fit: cover;" />
+                        <div>
+                            <h6 class="mb-0 fw-bold">
+                                {{ activeLandlord.firstname ? activeLandlord.firstname + ' ' + activeLandlord.lastname :
+                                'Select a tenant' }}
+                            </h6>
+                            <span class="badge bg-success-subtle text-success border border-success px-2 py-1"
+                                style="font-size: 0.7rem;">
+                              TENANT
+                            </span>
+                        </div>
+                    </div>
+                   
                 </div>
 
+                <div ref="chatContainer" class="flex-grow-1 overflow-auto p-4 bg-light"
+                    style="background-image: url('https://www.transparenttextures.com/patterns/cubes.png');">
+                    <div v-for="msg in messages" :key="msg.id" class="mb-4 d-flex"
+                        :class="msg.senderID === currentUserID ? 'justify-content-end' : 'justify-content-start'">
 
-                <!-- Message Input -->
-                <div class="input-group shadow-sm">
-                    <input type="text" v-model="message" class="form-control rounded-start"
-                        placeholder="Type a message..." />
-                    <button type="button" class="btn btn-primary rounded-end px-4" @click="pushMessage">
-                        <i class="bi bi-send-fill"></i> Send
-                    </button>
+                        <div class="max-width-70 shadow-sm p-3 position-relative" :class="msg.senderID === currentUserID
+                            ? 'bg-primary text-white rounded-4 rounded-bottom-end-0'
+                            : 'bg-white text-dark rounded-4 rounded-bottom-start-0 border'"
+                            style="max-width: 65%;">
+
+                            <p class="mb-1 fw-medium" style="line-height: 1.4;">{{ msg.message }}</p>
+
+                            <div class="d-flex align-items-center justify-content-end gap-1 opacity-75"
+                                style="font-size: 0.7rem;">
+                                <span>{{ formatTime(msg.sentAt) }}</span>
+                                <i v-if="msg.senderID === currentUserID" class="bi bi-check2-all text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white border-top shadow-lg">
+                    <div class="input-group bg-light rounded-pill p-1 border">
+                       
+                        <input type="text" v-model="message" class="form-control bg-light border-0 shadow-none px-3"
+                            placeholder="Type your message here..." @keyup.enter="pushMessage" />
+                        <button class="btn btn-info text-white rounded-pill px-4 fw-bold shadow-sm"
+                            @click="pushMessage">
+                            SEND <i class="bi bi-send-fill ms-1"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </template>
 
+<style scoped>
+.transition-all {
+    transition: all 0.2s ease-in-out;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.max-width-70 {
+    max-width: 70%;
+}
+
+.shadow-inner {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Rounded corners for bubble tails */
+.rounded-bottom-end-0 {
+    border-bottom-right-radius: 0 !important;
+}
+
+.rounded-bottom-start-0 {
+    border-bottom-left-radius: 0 !important;
+}
+</style>
 
 <script>
 import axios from 'axios';

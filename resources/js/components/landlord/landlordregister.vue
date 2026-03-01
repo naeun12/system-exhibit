@@ -2,234 +2,284 @@
     <Loader ref="loader" />
     <Toastcomponents ref="toast" />
 
-    <form @submit.prevent="nextStep">
-        <!-- Steps Navigation -->
-        <div class="nav-pills w-100 ">
-            <ul class="nav mb-3 justify-content-center flex-wrap">
-                <li class="" v-for="(step, index) in steps" :key="index">
-                    <button class="btn btn-primary m-2" :class="{ active: currentStep === index }"
-                        :disabled="index > currentStep">
-                        {{ step }}
-                    </button>
-                </li>
-            </ul>
-        </div>
-        <!-- Step Content -->
-        <div class="tab-content">
-            <!-- Step 1: Information -->
-            <div v-if="currentStep === 0">
-                <h2 class="text-center mb-4 text-create  mt-5">Create Your Landlord Account</h2>
+    <div class="container py-5 d-flex justify-content-center">
+            <div style="height: 8px; background: linear-gradient(90deg, #4edce2, #1fb6ff);"></div>
 
-                <div class="d-flex justify-content-center container-image ">
-
-                    <div class="avatar-wrapper text-center">
-                        <img class="profile-pic rounded-circle" :src="previewPic" alt="Profile Picture" width="150" />
-                        <div class="upload-button btn btn-primary mt-3" @click="triggerProfileInput">
-                            Upload Image
-                            <input ref="fileInput" class="file-input" name="profile_pic" id="profile-pic" type="file"
-                                accept="image/*" style="display: none;" @change="handleImageUpload" />
-
+            <div class="card-body p-4 p-md-5">
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between position-relative">
+                        <div class="position-absolute top-50 start-0 end-0 translate-middle-y bg-light"
+                            style="height: 3px; z-index: 0;"></div>
+                        <div class="position-absolute top-50 start-0 translate-middle-y bg-primary transition-all"
+                            :style="{ width: (currentStep / (steps.length - 1)) * 100 + '%', height: '3px' }">
                         </div>
 
-
-                    </div>
-
-
-
-                </div>
-                <div v-if="errors.profilePic" class="alert alert-danger text-center">
-                    <span class="text-black  fs-bold">
-                        {{ errors.profilePic[0] }}
-                    </span>
-                </div>
-
-
-                <div class=" row mb-3">
-                    <div class="col">
-                        <label for="firstname" class="form-label">Firstname</label>
-                        <input type="text" class="form-control" placeholder="Enter your firstname" v-model="firstname"
-                            style="border: 2px solid #4edce2;" id="firstname" name="firstname" />
-
-                        <span v-if="errors.firstname" class="text-danger">
-                            {{ errors.firstname[0] }}
-                        </span>
-
-
-                    </div>
-                    <div class="col">
-                        <label for="lastname" class="form-label">Lastname</label>
-                        <input type="text" class="form-control" placeholder="Enter your lastname" v-model="lastname"
-                            style="border: 2px solid #4edce2;" name="lastname" id="lastname" />
-                        <span v-if="errors.lastname" class="text-danger">
-                            {{ errors.lastname[0] }}
-                        </span>
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="email" name="email"
-                        placeholder="Enter your Email Address" v-model="email" autocomplete="email"
-                        style="border: 2px solid #4edce2;" />
-                    <span v-if="errors.email" class="text-danger">
-                        {{ errors.email[0] }}
-                    </span>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" placeholder="Enter your Password" v-model="password"
-                            style="border: 2px solid #4edce2;" name="password" id="password" />
-                        <span v-if="errors.password" class="text-danger">
-                            {{ errors.password[0] }}
-                        </span>
-                    </div>
-                    <div class="col">
-                        <label for="password_confirmation" class="form-label">Confirm Password</label>
-                        <input type="password" class="form-control" placeholder="Confirm Password"
-                            v-model="password_confirmation" name="password_confirmation"
-                            style="border: 2px solid #4edce2;" id="password_confirmation" />
-                        <span v-if="errors.password_confirmation" class="text-danger">
-                            {{ errors.password_confirmation[0] }}
-                        </span>
-
-                    </div>
-                </div>
-                <div class="mb-3 d-flex align-items-center">
-                    <input class="form-check-input me-2" type="checkbox" id="showpassword" @click="showpassword" />
-                    <label for="showpassword" class="mb-0">Show Password</label>
-                </div>
-
-                <div class=" mb-3">
-                    <label for="phonenumber" class="form-label">Phone Number</label>
-                    <input type="tel" id="phonenumber" class="form-control" placeholder="Enter your Phone Number"
-                        v-model="phonenumber" style="border: 2px solid #4edce2;" name="phonenumber" />
-                    <span v-if="errors.phonenumber" class="text-danger">
-                        {{ errors.phonenumber[0] }}
-                    </span>
-                </div>
-                <div class="mb-3">
-                    <label for="gender" class="form-label">Gender</label>
-                    <select class="form-select" aria-label="Select Gender" name="gender" v-model="gender" id="gender"
-                        style="border: 2px solid #4edce2;">
-                        <option value="">Select Gender</option>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                    </select>
-                    <span v-if="errors.gender" class="text-danger">
-                        {{ errors.gender[0] }}
-                    </span>
-                </div>
-
-            </div>
-            <!-- Step 2: Government ID -->
-            <!-- Step 1: Upload Government ID -->
-            <div v-if="currentStep === 1">
-                <h2 class="text-center mb-2 text-create">Upload Government ID</h2>
-
-                <!-- Upload Box -->
-                <div class="border border-secondary rounded-3 p-4 mb-3 text-center" style="cursor: pointer;"
-                    @click="triggerGovIdInput">
-                    <input ref="govIdInput" class="d-none" id="gov-id" type="file" accept="image/*"
-                        @change="handleGovermentIdUpload" />
-
-                    <!-- Icon + Text -->
-                    <div class="d-flex flex-column align-items-center text-center mb-3">
-                        <h5 class="text-secondary mt-2">Upload Government ID</h5>
-                        <small class="text-muted">Click to browse and select an image file</small>
+                        <div v-for="(step, index) in steps" :key="index" class="position-relative text-center"
+                            style="z-index: 1;">
+                            <button
+                                class="btn rounded-circle d-flex align-items-center justify-content-center border-3 p-0 mx-auto transition-all"
+                                :class="currentStep >= index ? 'btn-primary border-primary text-white' : 'btn-light border-light text-muted'"
+                                :disabled="index > currentStep" style="width: 45px; height: 45px; font-weight: 700;">
+                                <i v-if="currentStep > index" class="bi bi-check-lg"></i>
+                                <span v-else>{{ index + 1 }}</span>
+                            </button>
+                            <p class="small mt-2 mb-0 d-none d-md-block fw-bold text-uppercase"
+                                :class="currentStep === index ? 'text-primary' : 'text-muted'"
+                                style="font-size: 11px; letter-spacing: 0.5px;">
+                                {{ step }}
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Image Preview -->
-                <div v-if="govermentIdPicPreview" class="text-center mb-3">
-                    <img :src="govermentIdPicPreview" alt="Uploaded ID" class="img-fluid rounded mb-2"
-                        style="max-height: 250px;" />
-                    <div>
-                        <button type="button" @click="removeGovermentPermitPic" class="btn btn-sm">
-                            Remove Uploaded Image
+                <form @submit.prevent="nextStep">
+                    <div class="tab-content">
+
+                        <div v-if="currentStep === 0" class="animate__animated animate__fadeIn">
+                            <div class="text-center mb-4">
+                                <h2 class="fw-bold text-dark">Create Landlord Account</h2>
+                                <p class="text-muted">Start by setting up your professional profile.</p>
+                            </div>
+
+                            <div class="d-flex justify-content-center mb-5">
+                                <div class="position-relative">
+                                    <div class="avatar-wrapper rounded-circle border border-4 border-light shadow-sm overflow-hidden"
+                                        style="width: 140px; height: 140px;">
+                                        <img class="profile-pic w-100 h-100 object-fit-cover" :src="previewPic"
+                                            alt="Profile Picture" />
+                                    </div>
+                                    <button type="button"
+                                        class="btn btn-primary position-absolute bottom-0 end-0 rounded-circle shadow"
+                                        @click="triggerProfileInput"
+                                        style="width: 40px; height: 40px; border: 3px solid white;">
+                                        <i class="bi bi-camera-fill"></i>
+                                    </button>
+                                    <input ref="fileInput" class="d-none" name="profile_pic" id="profile-pic"
+                                        type="file" accept="image/*" @change="handleImageUpload" />
+                                </div>
+                            </div>
+
+                            <div v-if="errors.profilePic"
+                                class="alert alert-danger border-0 rounded-3 small py-2 text-center mb-4">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errors.profilePic[0] }}
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="firstname" class="form-label small fw-bold text-muted">FIRST
+                                        NAME</label>
+                                    <input type="text" class="form-control p-3 custom-input" placeholder="John"
+                                        v-model="firstname" id="firstname" name="firstname" />
+                                    <span v-if="errors.firstname" class="text-danger small mt-1 d-block">{{
+                                        errors.firstname[0] }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastname" class="form-label small fw-bold text-muted">LAST NAME</label>
+                                    <input type="text" class="form-control p-3 custom-input" placeholder="Doe"
+                                        v-model="lastname" name="lastname" id="lastname" />
+                                    <span v-if="errors.lastname" class="text-danger small mt-1 d-block">{{
+                                        errors.lastname[0] }}</span>
+                                </div>
+                                <div class="col-12">
+                                    <label for="email" class="form-label small fw-bold text-muted">EMAIL ADDRESS</label>
+                                    <input type="email" class="form-control p-3 custom-input" id="email" name="email"
+                                        placeholder="example@email.com" v-model="email" />
+                                    <span v-if="errors.email" class="text-danger small mt-1 d-block">{{ errors.email[0]
+                                        }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label small fw-bold text-muted">PASSWORD</label>
+                                    <input type="password" class="form-control p-3 custom-input" placeholder="••••••••"
+                                        v-model="password" name="password" id="password" />
+                                    <span v-if="errors.password" class="text-danger small mt-1 d-block">{{
+                                        errors.password[0] }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="password_confirmation"
+                                        class="form-label small fw-bold text-muted">CONFIRM PASSWORD</label>
+                                    <input type="password" class="form-control p-3 custom-input" placeholder="••••••••"
+                                        v-model="password_confirmation" name="password_confirmation"
+                                        id="password_confirmation" />
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="showpassword"
+                                            @click="showpassword" style="cursor: pointer;">
+                                        <label class="form-check-label small text-muted" for="showpassword">Show
+                                            Passwords</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="phonenumber" class="form-label small fw-bold text-muted">PHONE
+                                        NUMBER</label>
+                                    <input type="tel" id="phonenumber" class="form-control p-3 custom-input"
+                                        placeholder="09XX XXX XXXX" v-model="phonenumber" name="phonenumber" />
+                                    <span v-if="errors.phonenumber" class="text-danger small mt-1 d-block">{{
+                                        errors.phonenumber[0] }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="gender" class="form-label small fw-bold text-muted">GENDER</label>
+                                    <select class="form-select p-3 custom-input" name="gender" v-model="gender"
+                                        id="gender">
+                                        <option value="">Select</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                    <span v-if="errors.gender" class="text-danger small mt-1 d-block">{{
+                                        errors.gender[0] }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="currentStep === 1" class="animate__animated animate__fadeIn text-center py-4">
+                            <h2 class="fw-bold mb-3">Identity Verification</h2>
+                            <p class="text-muted mb-5">Please upload a valid government-issued ID to verify your
+                                identity.</p>
+
+                            <div class="upload-area p-5 border-2 border-dashed rounded-4 transition-all"
+                                @click="triggerGovIdInput"
+                                style="cursor: pointer; background: #fbfdfe; border-color: #4edce2;">
+                                <input ref="govIdInput" class="d-none" id="gov-id" type="file" accept="image/*"
+                                    @change="handleGovermentIdUpload" />
+                                <div class="mb-3">
+                                    <i class="bi bi-card-heading text-primary" style="font-size: 4rem;"></i>
+                                </div>
+                                <h5 class="fw-bold">Upload Government ID</h5>
+                                <p class="text-muted small">Click to browse or drag and drop image file</p>
+                            </div>
+
+                            <div v-if="govermentIdPicPreview" class="mt-4 animate__animated animate__zoomIn">
+                                <div class="position-relative d-inline-block">
+                                    <img :src="govermentIdPicPreview" alt="Uploaded ID"
+                                        class="img-fluid rounded-3 shadow" style="max-height: 250px;" />
+                                    <button type="button" @click="removeGovermentPermitPic"
+                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 rounded-circle shadow">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="currentStep === 2" class="animate__animated animate__fadeIn text-center py-4">
+                            <h2 class="fw-bold mb-3">Business Accreditation</h2>
+                            <p class="text-muted mb-5">Upload your valid Business Permit to start listing your
+                                properties.</p>
+
+                            <div class="upload-area p-5 border-2 border-dashed rounded-4 transition-all"
+                                @click="triggerBusinessPermitInput"
+                                style="cursor: pointer; background: #fbfdfe; border-color: #4edce2;">
+                                <input ref="businessPermitInput" class="d-none" id="business-permit" type="file"
+                                    accept="image/*" @change="handleBusinessPermitUpload" />
+                                <div class="mb-3">
+                                    <i class="bi bi-file-earmark-check text-primary" style="font-size: 4rem;"></i>
+                                </div>
+                                <h5 class="fw-bold">Upload Business Permit</h5>
+                                <p class="text-muted small">Click to browse or drag and drop image file</p>
+                            </div>
+
+                            <div v-if="businessIdPicPreview" class="mt-4 animate__animated animate__zoomIn">
+                                <div class="position-relative d-inline-block">
+                                    <img :src="businessIdPicPreview" alt="Uploaded ID"
+                                        class="img-fluid rounded-3 shadow" style="max-height: 250px;" />
+                                    <button type="button" @click="removeBusinessPermitPic"
+                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 rounded-circle shadow">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="currentStep === 3" class="animate__animated animate__fadeIn text-center py-5">
+                            <div class="mb-4">
+                                <div class="bg-primary bg-opacity-10 d-inline-block p-4 rounded-circle mb-3">
+                                    <i class="bi bi-shield-lock-fill text-primary" style="font-size: 3rem;"></i>
+                                </div>
+                                <h2 class="fw-bold">OTP Verification</h2>
+                                <p class="text-muted">Enter the 6-digit verification code sent to your email.</p>
+                            </div>
+
+                            <div class="d-flex justify-content-center gap-2 mb-4">
+                                <input v-for="(digit, index) in otpdigits" :key="index" type="text"
+                                    :ref="'otpInput' + index" maxlength="1"
+                                    class="form-control text-center fw-bold fs-3 otp-box" v-model="otpdigits[index]"
+                                    @input="handleInput(index, $event)"
+                                    @keydown.backspace="handleBackspace(index, $event)" />
+                            </div>
+
+                            <div class="mb-5">
+                                <div class="badge rounded-pill bg-light text-primary px-3 py-2 fw-bold"
+                                    v-if="otpTimer > 0">
+                                    <i class="bi bi-clock-history me-2"></i>Expires in: {{ formattedTime }}
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                                <button type="button" @click="RegisterLandlord"
+                                    class="btn btn-primary px-5 py-3 rounded-pill fw-bold shadow-sm"
+                                    style="background: linear-gradient(135deg, #4edce2, #1fb6ff); border: none;">
+                                    Verify & Register
+                                </button>
+                                <button type="button" @click="resendOtp"
+                                    class="btn btn-outline-secondary px-5 py-3 rounded-pill fw-bold"
+                                    :disabled="otpTimer > 0">
+                                    Resend OTP
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="currentStep < 3" class="d-flex justify-content-between mt-5 pt-4 border-top">
+                        <button type="button" class="btn btn-light px-4 py-2 rounded-3 fw-bold text-muted"
+                            @click="prevStep" :disabled="currentStep === 0">
+                            <i class="bi bi-chevron-left me-2"></i>Previous
+                        </button>
+                        <button type="button" class="btn btn-primary px-5 py-2 rounded-3 fw-bold shadow-sm"
+                            @click="nextStep" :disabled="currentStep === steps.length - 1"
+                            style="background: #1fb6ff; border: none;">
+                            Next Step<i class="bi bi-chevron-right ms-2"></i>
                         </button>
                     </div>
-                </div>
+                </form>
             </div>
-
-
-            <!-- Step 3: Business Permit -->
-            <div v-if="currentStep === 2">
-                <h2 class="text-center mb-2 text-create">Upload Business Permit</h2>
-
-                <!-- Upload Box -->
-                <div class="border border-secondary rounded-3 p-4 mb-3 text-center" style="cursor: pointer;"
-                    @click="triggerBusinessPermitInput">
-                    <input ref="businessPermitInput" class="d-none" id="business-permit" type="file" accept="image/*"
-                        @change="handleBusinessPermitUpload" />
-
-                    <!-- Icon + Text -->
-                    <div class="d-flex flex-column align-items-center text-center mb-3">
-                        <h5 class="text-secondary mt-2">Upload Business Permit</h5>
-                        <small class="text-muted">Click to browse and select an image file</small>
-                    </div>
-                </div>
-
-                <!-- Image Preview -->
-                <div v-if="businessIdPicPreview" class="text-center mb-3">
-                    <img :src="businessIdPicPreview" alt="Uploaded ID" class="img-fluid rounded mb-2"
-                        style="max-height: 250px;" />
-                    <div>
-                        <button type="button" @click="removeBusinessPermitPic" class="btn btn-sm">
-                            Remove Uploaded Image
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 4: OTP -->
-            <div v-if="currentStep === 3" class="custom-modal d-flex justify-content-center align-items-center w-100 ">
-                <div class="modal-wrapper text-center w-75">
-
-                    <h2 class="mb-4 text-create">OTP Verification</h2>
-                    <p class="mb-4">Please enter the verification OTP sent to your email.</p>
-                    <!-- OTP Inputs -->
-                    <div class="otp-inputs d-flex justify-content-center gap-2 mb-5">
-                        <input v-for="(digit, index) in otpdigits" :key="index" type="text" :ref="'otpInput' + index"
-                            maxlength="1" class="form-control text-center fs-4" name="codeotp"
-                            v-model="otpdigits[index]" @input="handleInput(index, $event)"
-                            @keydown.backspace="handleBackspace(index, $event)"
-                            style="width: 50px; height: 50px; border: 2px solid #4edce2;" />
-                    </div>
-
-
-                    <!-- OTP Timer -->
-                    <div class=" otp_timer mb-4">
-                        <p class="primary" v-if="otpTimer > 0">OTP expires in: {{ formattedTime }}</p>
-                    </div>
-
-                    <!-- Actions -->
-                    <div class="modal-actions d-flex justify-content-center gap-3 mb-3">
-                        <button type="button" @click="RegisterLandlord" class="btn px-4">Register</button>
-                        <button type="button" @click="resendOtp" class="btn t px-4">Resend
-                            OTP</button>
-
-
-                    </div>
-                </div>
-            </div>
-
-
         </div>
-
-        <!-- Navigation Buttons -->
-        <div class="d-flex justify-content-between mt-4  text-create">
-            <button type="button" class="btn " @click="prevStep" :disabled="currentStep === 0">
-                Previous
-            </button>
-            <button type="button" class="btn" @click="nextStep" :disabled="currentStep === steps.length - 1">
-                Next
-            </button>
-        </div>
-
-    </form>
-
 </template>
+
+<style scoped>
+.custom-input {
+    border: 2px solid #edf2f7;
+    border-radius: 12px;
+    transition: all 0.3s;
+}
+
+.custom-input:focus {
+    border-color: #4edce2;
+    box-shadow: 0 0 0 4px rgba(78, 220, 226, 0.15);
+}
+
+.upload-area:hover {
+    background: #f0fdfa !important;
+    border-color: #1fb6ff !important;
+    transform: translateY(-2px);
+}
+
+.otp-box {
+    width: 55px;
+    height: 65px;
+    border: 2px solid #edf2f7;
+    border-radius: 12px;
+    transition: all 0.3s;
+}
+
+.otp-box:focus {
+    border-color: #4edce2;
+    background: #f0fdfa;
+    box-shadow: 0 0 0 4px rgba(78, 220, 226, 0.15);
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+</style>
 <script>
 import Loader from '@/components/loader.vue';
 import axios from 'axios';
@@ -553,12 +603,12 @@ export default {
                     }
                 });
                 if (response.data.status === "success") {
-                    const message = Object.values(response.data.message).flat().join('\n');
-                    this.$refs.toast.showToast(message, 'success');
+                    this.$refs.toast.showToast(response.data.message, 'success');
                     this.$refs.loader.loading = false;
                     this.Emptyfill();
                     this.currentStep = 0;
                     this.errors = {};
+                    window.location.href = `/landlordLogin`;
                     return true;
                 }
             }
@@ -566,14 +616,12 @@ export default {
                 if (error.response) {
                     const response = error.response;
                     if (response.data.status === "error") {
-                        const message = Object.values(response.data.message).flat().join('\n');
-                        this.$refs.toast.showToast(message, 'danger');
+                        this.$refs.toast.showToast(response.data.message, 'danger');
                         this.$refs.loader.loading = false;
 
                     }
                 } else {
-                    const message = Object.values(response.data.message).flat().join('\n');
-                    this.$refs.toast.showToast(message, 'danger');
+                    this.$refs.toast.showToast(response.data.message, 'danger');
                     this.$refs.loader.loading = false;
 
                 }

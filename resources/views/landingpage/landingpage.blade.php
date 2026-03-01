@@ -36,11 +36,11 @@
                 <!-- Buttons -->
                 <div class="d-flex gap-3 flex-column flex-sm-row">
                     <a href="{{ route('landlord-Login') }}"
-                       class="btn btn-primary text-white rounded-pill px-4 py-2 fw-semibold shadow">
+                       class="btn-custom text-white rounded-pill px-4 py-2 fw-semibold shadow">
                         Landlord
                     </a>
                     <a href="{{ route('login-tenant') }}"
-                       class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+                       class="btn-custom rounded-pill px-4 py-2 fw-semibold">
                         Tenant
                     </a>
                 </div>
@@ -124,7 +124,7 @@
                                 <p class="card-text mb-1">📍 Mandaue City</p>
                                 <p class="card-text">⭐ 4.8</p>
                                 <div class="text-end">
-                                    <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
+                                    <button type="button" class="btn-custom mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
                                 </div>
                             </div>
                         </div>
@@ -142,7 +142,7 @@
                                 <p class="card-text mb-1">📍 Lapu-Lapu City</p>
                                 <p class="card-text">⭐ 4.6</p>
                                 <div class="text-end">
-                                    <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
+                                    <button type="button" class="btn-custom mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
                                 </div>
                             </div>
                         </div>
@@ -159,7 +159,7 @@
                                         <p class="card-text mb-1">📍 Lapu-Lapu</p>
                                         <p class="card-text">⭐ 4.7</p>
                                         <div class="text-end">
-                                            <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
+                                            <button type="button" class="btn-custom mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
                                         </div>
                                     </div>
                                 </div>
@@ -174,7 +174,7 @@
                                         <p class="card-text mb-1">📍 Mandaue</p>
                                         <p class="card-text">⭐ 4.5</p>
                                         <div class="text-end">
-                                            <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
+                                            <button type="button" class="btn-custom mt-2" data-bs-toggle="modal" data-bs-target="#exampleModal">View Details</button>
                                         </div>
                                     </div>
                                 </div>
@@ -370,7 +370,7 @@
                     placeholder="Your Message..." required></textarea>
             </div>
             <div class="col-12 text-center">
-                <button type="submit" class="btn px-5 py-2 rounded-pill shadow">
+                <button type="submit" class="btn-custom px-5 py-2 rounded-pill shadow">
                     <i class="bi bi-send-fill me-2"></i>Send Message
                 </button>
             </div>

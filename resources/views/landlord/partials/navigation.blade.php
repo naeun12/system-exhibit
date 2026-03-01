@@ -1,125 +1,141 @@
 @include('landlord.partials.header')
-<header>
-<nav class="navbar navbar-expand-lg bg-body-tertiary  shadow-sm">
-    <div class="container-fluid navigation-style">
-        <!-- Logo -->
-        <a class="navbar-brand text-black px-2" href="{{ route('landingpage') }}">
-            <img src="{{ asset('images/Logo/logo.png') }}" alt="Company Logo" width="75">
-            <span class="ml-2 logo-text"> DormHub </span>
-        </a>
+<header class="sticky-top">
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm py-3">
+        <div class="container navigation-style">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-black" href="{{ route('landingpage') }}">
+                <img src="{{ asset('images/Logo/logo.png') }}" alt="DormHub Logo" width="55" class="d-inline-block align-text-top">
+                <span class="fw-bold fs-4 logo-text" style="letter-spacing: -1px; color: #333;">DormHub</span>
+            </a>
 
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#mobileNav" aria-controls="mobileNav" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-1 text-primary"></i>
+            </button>
 
-        <!-- Hamburger (mobile only) -->
-        <button class="navbar-toggler d-lg-none ms-auto" type="button" data-bs-toggle="offcanvas"
-            data-bs-target="#mobileNav" aria-controls="mobileNav" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link custom-nav-link fw-semibold px-3" href="{{ route('landingpage') }}">
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle custom-nav-link fw-semibold px-3"
+                            href="#" id="aboutUsDropdownDesktop"
+                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            About Us
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-center border-0 shadow-lg mt-3 animate__animated animate__fadeInUp"
+                            style="border-radius: 15px; min-width: 180px;"
+                            aria-labelledby="aboutUsDropdownDesktop">
+                            <li>
+                                <a class="dropdown-item py-2 px-4 rounded-3 mb-1" href="{{ route('landingpage') }}">
+                                    <i class="bi bi-building-fill text-primary me-2"></i> Company Info
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2 px-4 rounded-3" href="{{ route('landingpage') }}" onclick="showOurTeam()">
+                                    <i class="bi bi-people-fill text-primary me-2"></i> Our Team
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link custom-nav-link fw-semibold px-3" href="{{ route('landingpage') }}">
+                            Contact Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link custom-nav-link fw-semibold px-3" href="{{ route('landingpage') }}">
+                            FAQs
+                        </a>
+                    </li>
+                </ul>
+            </div>
 
+            <div class="d-none d-lg-flex gap-2 ms-3">
+                <a href="{{route('login-tenant')}}" class="btn btn-light fw-bold px-4 rounded-pill border-0 shadow-sm" style="color: #666;">Tenant</a>
+                <a href="{{ route('landlord-Login') }}" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm disabled" style="background: #1fb6ff; border: none;">Landlord</a>
+            </div>
+        </div>
+    </nav>
 
-        <!-- Desktop Menu -->
-        <div class="collapse navbar-collapse justify-content-center d-none d-lg-flex" id="navbarNav">
-            <ul class="navbar-nav align-items-center gap-3">
+    <div class="offcanvas offcanvas-start border-0 shadow" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel" style="border-top-right-radius: 25px; border-bottom-right-radius: 25px;">
+        <div class="offcanvas-header p-4">
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ asset('images/Logo/logo.png') }}" alt="Logo" width="50">
+                <span class="fw-bold fs-4">DormHub</span>
+            </div>
+            <button type="button" class="btn-close text-reset shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body px-4 py-0">
+            <ul class="navbar-nav gap-2">
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold text-black px-3 py-2" href="{{ route('landingpage') }}">
-                        <i class="bi bi-house-door-fill me-2"></i> Home
+                    <a class="nav-link fs-5 fw-semibold p-3 text-dark rounded-4" href="{{ route('landingpage') }}">
+                        <i class="bi bi-house-door-fill text-primary me-3"></i> Home
                     </a>
                 </li>
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle fw-semibold text-black px-3 py-2"
-                        href="{{ route('landingpage') }}" id="aboutUsDropdownDesktop"
-                        role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-info-circle-fill me-2"></i> About Us
+                    <a class="nav-link dropdown-toggle fs-5 fw-semibold p-3 text-dark rounded-4" href="#"
+                        id="aboutUsDropdownMobile" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                        aria-expanded="false">
+                        <i class="bi bi-info-circle-fill text-primary me-3"></i> About Us
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm"
-                        aria-labelledby="aboutUsDropdownDesktop">
+                    <ul class="dropdown-menu border-0 bg-white ms-4" aria-labelledby="aboutUsDropdownMobile">
                         <li>
-                            <a class="dropdown-item text-black text-center" href="{{ route('landingpage') }}">
-                                <i class="bi bi-building-fill me-2"></i> About Us
+                            <a class="dropdown-item p-3 fw-medium" href="{{ route('landingpage') }}">
+                                Company Profile
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item text-black text-center" href="{{ route('landingpage') }}" onclick="showOurTeam()">
-                                <i class="bi bi-people-fill me-2"></i> Our Team
+                            <a class="dropdown-item p-3 fw-medium" href="{{ route('landingpage') }}" onclick="showOurTeam()">
+                                Our Team
                             </a>
                         </li>
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold text-black px-3 py-2" href="{{ route('landingpage') }}">
-                        <i class="bi bi-telephone-fill me-2"></i> Contact Us
+                    <a class="nav-link fs-5 fw-semibold p-3 text-dark rounded-4" href="{{ route('landingpage') }}">
+                        <i class="bi bi-telephone-fill text-primary me-3"></i> Contact
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold text-black px-3 py-2" href="{{ route('landingpage') }}">
-                        <i class="bi bi-question-circle-fill me-2"></i> FAQs
+                    <a class="nav-link fs-5 fw-semibold p-3 text-dark rounded-4" href="{{ route('landingpage') }}">
+                        <i class="bi bi-question-circle-fill text-primary me-3"></i> FAQs
                     </a>
                 </li>
             </ul>
-
-
-            <!-- Desktop Buttons -->
-            <div class="d-flex gap-2 ms-3">
-                <a href="{{route('login-tenant')}}" class="btn btn-outline-secondary fw-semibold">Tenant</a>
-                <a href="{{ route('landlord-Login') }}" class="btn btn-primary fw-semibold disabled">Landlord</a>
-            </div>
+        </div>
+        <div class="offcanvas-footer p-4 d-flex flex-column gap-3">
+             <a href="{{route('login-tenant')}}" class="btn btn-outline-secondary fw-bold w-100 py-3 rounded-4">Login as Tenant</a>
+             <a href="{{ route('landlord-Login') }}" class="btn btn-primary fw-bold w-100 py-3 rounded-4 disabled">Login as Landlord</a>
         </div>
     </div>
-</nav>
-
-
-<!-- Offcanvas (Mobile Sidebar) -->
-<div class="offcanvas offcanvas-start bg-light" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
-    <div class="offcanvas-header">
-        <a class="navbar-brand text-black px-2" href="{{ route('landingpage') }}">
-            <img src="{{ asset('images/Logo/logo.png') }}" alt="Company Logo" width="75">
-            <span class="ml-2 logo-text"> DormHub </span>
-        </a>
-        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body d-flex flex-column justify-content-between h-100">
-        <ul class="navbar-nav gap-3">
-            <li class="nav-item">
-                <a class="nav-link fw-semibold text-black" href="{{ route('landingpage') }}">
-                    <i class="bi bi-house-door-fill me-2"></i> Home
-                </a>
-            </li>
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle fw-semibold text-black" href="{{ route('landingpage') }}"
-                    id="aboutUsDropdownMobile" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                    aria-expanded="false">
-                    <i class="bi bi-info-circle-fill me-2"></i> About Us
-                </a>
-                <ul class="dropdown-menu border-0 shadow-sm" aria-labelledby="aboutUsDropdownMobile">
-                    <li>
-                        <a class="dropdown-item text-black" href="{{ route('landingpage') }}">
-                            <i class="bi bi-building-fill me-2"></i> About Us
-                        </a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item text-black" href="{{ route('landingpage') }}" onclick="showOurTeam()">
-                            <i class="bi bi-people-fill me-2"></i> Our Team
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link fw-semibold text-black" href="{{ route('landingpage') }}">
-                    <i class="bi bi-telephone-fill me-2"></i> Contact Us
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link fw-semibold text-black" href="{{ route('landingpage') }}">
-                    <i class="bi bi-question-circle-fill me-2"></i> FAQs
-                </a>
-            </li>
-        </ul>
-
-
-        <!-- Mobile Buttons -->
-        <div class="mt-3 d-flex flex-column gap-2">
-            <a href="{{route('login-tenant')}}" class="btn btn-outline-secondary fw-semibold w-100">Tenant</a>
-            <a href="{{ route('landlord-Login') }}" class="btn btn-primary fw-semibold w-100 disabled">Landlord</a>
-        </div>
-    </div>
-</div>
 </header>
+
+<style>
+/* Refined Nav Styles */
+.custom-nav-link {
+    color: #444;
+    transition: all 0.3s ease;
+    border-bottom: 2px solid transparent;
+}
+.custom-nav-link:hover {
+    color: #1fb6ff !important;
+    transform: translateY(-1px);
+}
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+/* Offcanvas animation fix */
+.offcanvas { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+.dropdown-item:hover {
+    background-color: #f0faff;
+    color: #1fb6ff;
+}
+
+.logo-text {
+    font-family: 'Poppins', sans-serif;
+}
+</style>

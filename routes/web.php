@@ -107,8 +107,9 @@ Route::middleware([LandlordAuth::class])->group(function () {
     Route::get('/get/available-beds/{landlord_id}', [dashboardController::class, 'availableBeds']);
     Route::get('/get/reservation-list/{landlord_id}', [dashboardController::class, 'getReservationList']);
     Route::get('/get/booking-list/{landlord_id}', [dashboardController::class, 'getBookingList']);
-    Route::get('/get/dorm-profits/{landlord_id}', [dashboardController::class, 'getDormProfits']);
-    Route::get('/get/all-profits/{landlord_id}', [dashboardController::class, 'getallprofits']);
+    Route::get('/get/dorm-id/{landlord_id}', [dashboardController::class, 'getDormID']);
+    Route::get('/get/room-profits/{landlord_id}', [dashboardController::class, 'getroomProfits']);
+    Route::get('/get/gender-distribution/{landlord_id}', [dashboardController::class, 'getgenderDistribution']);
     Route::get('/generate-full-report/{landlordID}', [dashboardController::class, 'generateFullReport']);
 
 
@@ -209,6 +210,7 @@ Route::middleware([LandlordAuth::class])->group(function () {
     Route::post('/landlord/verify-payment', [paymentlandlordController::class, 'verifyPaymentLandlord'])->name('verify.payment.landlord');
     Route::get('/landlord/payment-success', [paymentlandlordController::class, 'paymentSuccess']);
     Route::get('/landlord/payment-cancel', [paymentlandlordController::class, 'paymentCancel']);
+    Route::get('/get/landlord/data/{landlord_id}', [paymentlandlordController::class, 'getLandlordData']);
     //functions for landlord account update 
     Route::get('/landlord/account/update/{landlordId}', [landlordupdateAccountController::class, 'updateAccountIndex'])->name('landlord.account.update');
     Route::get('/get/landlord/data/{id}', [landlordupdateAccountController::class, 'getlandlordData']);
@@ -238,17 +240,18 @@ Route::middleware([TenantAuth::class])->group(function () {
     Route::get('/tenant/dorms/lapu-lapu', [homepageController::class, 'dormLapuLapu']);
     Route::get('/tenant/dorms/mandaue', [homepageController::class, 'dormMandaeu']);  
     Route::get('/api/top-rated-dorms', [homepageController::class, 'topRatedDorms']);  
-
+    Route::get('gender-preference-dorms/{tenant_id}',[homepageController::class,'genderPreference']);
+    Route::get('get/preferred-tenants',[homepageController::class,'getTenantPersonalized']);
+    Route::post('update/submit-personalized',[homepageController::class,'updateSubmitPersonalized']);
+    Route::get('get/room-and-dorm-personalized',[homepageController::class,'getRoomandDormPersonalized']);
     Route::post('/tenant-information', [dormdetailscontroller::class, 'tenantInformation'])->name('tenant.information');
     Route::post('/tenant-idPicture', [dormdetailscontroller::class, 'uploadTenantId'])->name('tenant.idPicture');
     Route::get('/dorms/{id}/review-stats', [dormdetailscontroller::class, 'reviewStats']);
     Route::get('/dorm-details', [dormdetailscontroller::class, 'ViewDorms'])->name('dorm.details');
     Route::get('/get/dorm/askai/{id}', [dormdetailscontroller::class, 'getdormAskAI']);
     Route::post('/send/ai', [dormdetailscontroller::class, 'askAI']);
-            Route::get('/roomDetail/{room_id}',[dormdetailscontroller::class,'roomDetails']);
-
-
-    
+    Route::get('/roomDetail/{room_id}',[dormdetailscontroller::class,'roomDetails']);    
+    Route::get('fillup/tenant',[dormdetailscontroller::class,'fillupTenant']);
     //map dormitories page
     Route::get('/dorm-map{tenant_id}', [dormitoriesmapcontroller::class, 'dormitoriesMap'])->name('dorm.map');
     Route::get('/nearby-dorms', [dormitoriesmapcontroller::class, 'getNearbyByCoordinates']);
@@ -258,6 +261,12 @@ Route::middleware([TenantAuth::class])->group(function () {
     Route::post('/search-locations', [dormitories::class, 'searchLocations']);
     Route::post('/pricerecommendations', [dormitories::class, 'priceRecommendations']);
     Route::post('/gender-recommendations', [dormitories::class, 'genderRecommendations']);
+    Route::get('/select-cities',[dormitories::class,'selectedCityDorms']);
+    Route::get('/fetch-amenities',[dormitories::class,'fetchAmenities']);
+    Route::post('get/amenities',[dormitories::class,'getAmenities']);
+    Route::get('get/rate',[dormitories::class,'getRate']);
+    Route::get('get/sortByDate',[dormitories::class,'getSortByDate']);
+    Route::get('get/availability',[dormitories::class,'getAvailability']);
     Route::post('/ai/question/reccomendations', [dormitories::class, 'getQuestionRecommendations']);
     Route::get('/most/watched/dorm/{id}', [dormitories::class, 'mostWatchedDorm']);
 //review and rating page

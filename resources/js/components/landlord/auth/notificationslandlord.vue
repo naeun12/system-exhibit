@@ -1,88 +1,117 @@
 <template>
     <Loader ref="loader" />
 
-    <div class="notifications-container">
-        <!-- Header -->
-        <div class="header d-flex align-items-center justify-content-between mb-3">
+    <div class="notifications-container p-4 bg-light min-vh-100">
+        <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
             <div class="d-flex align-items-center">
-                <h2 class="me-2 mb-0">Notifications</h2>
-                <i class="bi bi-bell-fill text-warning fs-4"></i>
+                <div class="bg-warning bg-opacity-10 p-2 rounded-3 me-3">
+                    <i class="bi bi-bell-fill text-warning fs-4"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Activity Feed</h3>
+                    <p class="text-muted small mb-0">Keep track of tenant requests and system alerts</p>
+                </div>
             </div>
             <div class="d-flex gap-2">
-                <button class="btn btn-success btn-sm" @click="markAllAsRead" :disabled="notifications.length === 0">
-                    <i class="bi bi-check2-all me-1"></i> Read All
-                </button>
-
-                <button class="btn btn-danger btn-sm" @click="clearAllNotifications"
+                <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" @click="markAllAsRead"
                     :disabled="notifications.length === 0">
-                    <i class="bi bi-trash me-1"></i> Clear All
+                    <i class="bi bi-check-all me-1"></i> Mark All Read
+                </button>
+                <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" @click="clearAllNotifications"
+                    :disabled="notifications.length === 0">
+                    <i class="bi bi-eraser me-1"></i> Clear
                 </button>
             </div>
-
         </div>
 
-        <!-- Notification List -->
-        <div class="notification-list scrollable-notifications">
-            <div v-if="notifications.length === 0" class="text-center text-muted py-5">
-                <i class="bi bi-bell-slash display-6 d-block mb-2"></i>
-                No notifications
+        <div class="notification-list mx-auto" style="max-width: 900px;">
+            <div v-if="notifications.length === 0" class="text-center py-5 bg-white rounded-4 shadow-sm border">
+                <i class="bi bi-mailbox display-1 text-muted opacity-25 d-block mb-3"></i>
+                <h5 class="text-muted fw-bold">All caught up!</h5>
+                <p class="text-muted small">New notifications will appear here as they arrive.</p>
             </div>
+
             <div v-for="notification in notifications" :key="notification.id"
-                class="notification-item card border-0 shadow-sm mb-3 rounded-4 hover-notification">
+                class="card border-0 shadow-sm mb-3 rounded-4 overflow-hidden position-relative transition-all hover-shadow"
+                :class="!notification.readAt ? 'border-start border-4 border-primary' : 'border-start border-4 border-light opacity-75'">
+
                 <div class="card-body p-3">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <!-- User Profile -->
-                        <div class="d-flex align-items-center flex-grow-1">
-                            <div class="flex-grow-1">
-                                <strong class="text-dark">
-                                    {{ notification.sender?.firstname }} {{ notification.sender?.lastname }}
-                                </strong>
-                                <div class="text-muted small">{{ notification.action }}</div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center fw-bold text-secondary"
+                                style="width: 48px; height: 48px;">
+                                {{ notification.sender?.firstname?.charAt(0) || 'S' }}{{
+                                    notification.sender?.lastname?.charAt(0) || 'Y' }}
                             </div>
                         </div>
 
-                        <!-- Status -->
-                        <div class="text-muted small d-flex align-items-center me-3">
-                            <i v-if="notification.readAt" class="bi bi-check2-circle text-success me-1"></i>
-                            <i v-else class="bi bi-clock text-secondary me-1"></i>
-                            {{ notification.readAt ? notification.readAt : "Unread" }}
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1 fw-bold text-dark">
+                                    {{ notification.sender?.firstname }} {{ notification.sender?.lastname }}
+                                    <span class="badge bg-light text-muted fw-normal ms-2 border">{{ notification.action
+                                        }}</span>
+                                </h6>
+                                <small class="text-muted" style="font-size: 0.75rem;">
+                                    {{ notification.created_at }}
+                                </small>
+                            </div>
+
+                            <p class="text-dark mb-2 mt-1" style="font-size: 0.95rem;">{{ notification.message }}</p>
+
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center small">
+                                    <i v-if="notification.readAt" class="bi bi-check2-all text-success me-1"></i>
+                                    <i v-else class="bi bi-dot text-primary fs-3 lh-1"></i>
+                                    <span :class="notification.readAt ? 'text-muted' : 'text-primary fw-bold'">
+                                        {{ notification.readAt ? 'Seen ' + notification.readAt : "New Update" }}
+                                    </span>
+                                </div>
+                                <button class="btn btn-link btn-sm text-decoration-none fw-bold p-0"
+                                    @click="markNotificationAsRead(notification.id)">
+                                    View Details <i class="bi bi-chevron-right small"></i>
+                                </button>
+                            </div>
                         </div>
-
-                        <!-- Action -->
-                        <button class="btn btn-primary btn-sm rounded-pill px-3"
-                            @click="markNotificationAsRead(notification.id)">
-                            View
-                        </button>
                     </div>
-
-                    <!-- Message -->
-                    <p class="mt-2 mb-1">{{ notification.message }}</p>
-
-                    <!-- Timestamp -->
-                    <small class="text-muted">{{ notification.created_at }}</small>
                 </div>
             </div>
         </div>
 
-        <!-- Notification Modal -->
-        <div v-if="ismodalviewNotifications" class="modal fade show" tabindex="-1"
-            style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div v-if="ismodalviewNotifications" class="modal fade show d-block" tabindex="-1"
+            style="background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content rounded-3">
-                    <!-- Modal Header -->
-                    <div class="modal-header">
-                        <h5 class="modal-title">{{ selectedNotification.title || "Notification" }}</h5>
-                        <button type="button" class="btn-close" @click="ismodalviewNotifications = false"></button>
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header bg-dark text-white border-0 py-3">
+                        <h5 class="modal-title fw-bold">
+                            <i class="bi bi-info-circle me-2 text-info"></i> Notification Detail
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white"
+                            @click="ismodalviewNotifications = false"></button>
                     </div>
+                    <div class="modal-body p-4 text-center">
+                        <div class="mb-3">
+                            <i class="bi bi-chat-left-quote fs-1 text-primary opacity-50"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">{{ selectedNotification.title || "Notification Update" }}</h5>
+                        <p class="text-muted mb-4 fs-6">{{ selectedNotification.message }}</p>
 
-                    <!-- Modal Body -->
-                    <div class="modal-body">
-                        <p>{{ selectedNotification.message }}</p>
-                        <small class="text-muted">
-                            <i v-if="selectedNotification.isRead" class="bi bi-check2-circle text-success"></i>
-                            <i v-else class="bi bi-clock text-secondary"></i>
-                            {{ selectedNotification.readAt ? selectedNotification.readAt : "Unread" }}
-                        </small>
+                        <div class="bg-light p-3 rounded-3 d-inline-block w-100">
+                            <div class="row small text-muted">
+                                <div class="col-6 text-start">Status:</div>
+                                <div class="col-6 text-end fw-bold">
+                                    <span v-if="selectedNotification.readAt" class="text-success">Seen</span>
+                                    <span v-else class="text-primary">New</span>
+                                </div>
+                                <div class="col-6 text-start">Timestamp:</div>
+                                <div class="col-6 text-end fw-bold text-dark">{{ selectedNotification.created_at }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light border-0">
+                        <button type="button" class="btn btn-secondary w-100 rounded-3 fw-bold"
+                            @click="ismodalviewNotifications = false">Close</button>
                     </div>
                 </div>
             </div>
@@ -91,6 +120,26 @@
         <Modalconfirmation ref="modal" />
     </div>
 </template>
+
+<style scoped>
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.hover-shadow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.badge {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+</style>
 
 <script>
 import axios from 'axios';

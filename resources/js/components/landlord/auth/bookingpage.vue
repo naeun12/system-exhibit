@@ -2,256 +2,304 @@
     <Loader ref="loader" />
     <NotificationList ref="toastRef" />
 
-    <div class="p-4 mt-4">
-        <div class="input-group  w-100 shadow-sm rounded-pill overflow-hidden" style="border:2px solid #4edce2;">
-            <span class="input-group-text bg-white border-0">
-                <i class="bi bi-search text-primary"></i>
-            </span>
-            <input type="text" class="form-control border-0 shadow-none" placeholder="Search Tenants name"
-                aria-label="Search Tenant " v-model="searchTerm" style="border:2px solid #4edce2;" />
-        </div>
-        <div class="row g-3 py-3">
-            <!-- Dorm Dropdown -->
-            <div class="col-12 col-md-4">
-                <select class="form-select form-select-sm rounded-3 shadow-sm rounded-3"
-                    style="border:2px solid #4edce2;" v-model="selectedDormId" @change="filterDorms">
-                    <option disabled value="">Select Dorm</option>
-                    <option value="all">All Dorms</option>
-                    <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
-                        {{ dorm.dormName }} (ID: {{ dorm.dormID }})
-                    </option>
-                </select>
-            </div>
+    <div class="p-4 mt-2">
+        <div class="bg-white p-4 rounded-4 shadow-sm mb-4 border border-light">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-lg-4">
+                    <div class="input-group shadow-none rounded-3 overflow-hidden" style="border:1.5px solid #4edce2;">
+                        <span class="input-group-text bg-white border-0">
+                            <i class="bi bi-search text-info"></i>
+                        </span>
+                        <input type="text" class="form-control border-0 shadow-none py-2"
+                            placeholder="Search tenant name..." v-model="searchTerm" />
+                    </div>
+                </div>
 
-            <!-- Room Dropdown -->
-            <div class="col-12 col-md-4">
-                <select class="form-select form-select-sm rounded-3 shadow-sm rounded-3"
-                    style="border:2px solid #4edce2;" v-model="selectedroomNumber" @change="filterroomNumber">
-                    <option disabled value="">Select Room Number</option>
-                    <option value="all">All Rooms</option>
-                    <option v-for="room in uniqueRooms" :key="room.fkroomID" :value="room.room?.roomNumber">
-                        Room {{ room.room?.roomNumber }}
-                    </option>
-                </select>
-            </div>
+                <div class="col-12 col-md-4 col-lg-2">
+                    <select class="form-select border-0 bg-light shadow-none py-2 rounded-3" v-model="selectedDormId"
+                        @change="filterDorms">
+                        <option disabled value="">Dorm Location</option>
+                        <option value="all">All Dorms</option>
+                        <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
+                            {{ dorm.dormName }}
+                        </option>
+                    </select>
+                </div>
 
-            <!-- Application Status Dropdown -->
-            <div class="col-12 col-md-4">
-                <select class="form-select form-select-sm rounded-3 shadow-sm rounded-3"
-                    style="border:2px solid #4edce2;" v-model="selectedapplicationStatus"
-                    @change="filterApplicationStatus">
-                    <option disabled value="">Select Application Status</option>
-                    <option value="all">All Status</option>
-                    <option value="pending">Pending</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="approved">Approved</option>
-                    <option value="cancelled">Cancelled</option>
-                    <option value="paid">Paid</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="expired">Expired</option>
-                </select>
+                <div class="col-12 col-md-4 col-lg-3">
+                    <select class="form-select border-0 bg-light shadow-none py-2 rounded-3"
+                        v-model="selectedroomNumber" @change="filterroomNumber">
+                        <option disabled value="">Room Selection</option>
+                        <option value="all">All Rooms</option>
+                        <option v-for="room in uniqueRooms" :key="room.fkroomID" :value="room.room?.roomNumber">
+                            Room {{ room.room?.roomNumber }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <select class="form-select border-0 bg-light shadow-none py-2 rounded-3"
+                        v-model="selectedapplicationStatus" @change="filterApplicationStatus">
+                        <option disabled value="">Booking Status</option>
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="approved">Approved</option>
+                        <option value="paid">Paid</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div v-if="!tenants.length" class="d-flex flex-column justify-content-center align-items-center"
-            style="height: 200px;">
-            <i class="bi bi-emoji-frown mb-2" style="font-size: 2rem; color: #6c757d;"></i>
-            <p class="text-muted fw-bold">No Bookings found.</p>
-        </div>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 ">
 
+        <div v-if="!tenants.length" class="text-center py-5">
+            <div class="bg-light d-inline-block p-4 rounded-circle mb-3">
+                <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+            </div>
+            <h5 class="text-secondary fw-bold">No Bookings Found</h5>
+            <p class="text-muted">Adjust your filters or search criteria.</p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
             <div class="col" v-for="booking in tenants" :key="booking.bookingID">
-                <div class="card shadow-sm rounded-4 h-100 w-100 border-2" style="border:2px solid #4edce2;">
-
-                    <div class="d-flex justify-content-between  card-header rounded-3 bg-info" >
-                        <!-- Booking ID -->
-                        <h5 class="fw-bold text-dark mb-0">Booking #{{ booking.bookingID }}</h5>
-
-                        <!-- Delete Button -->
-                        <button
-                            class="btn btn-outline-dark btn-sm d-flex align-items-center justify-content-center px-2"
-                            @click="deleteBooking(booking.bookingID)" title="Delete Booking">
-                            <i class="bi bi-x"></i>
+                <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift transition-all overflow-hidden">
+                    <div
+                        class="card-header border-0 bg-info bg-opacity-10 d-flex justify-content-between align-items-center px-4 py-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-white text-info border border-info-subtle rounded-pill me-2">#{{
+                                booking.bookingID }}</span>
+                            <small class="text-muted fw-bold text-uppercase ls-1">Booking Ref</small>
+                        </div>
+                        <button class="btn btn-light btn-sm rounded-circle text-danger shadow-sm border"
+                            @click="deleteBooking(booking.bookingID)" title="Remove Record">
+                            <i class="bi bi-trash3"></i>
                         </button>
                     </div>
 
-                    <div class="card-body p-4 rounded-4">
-                        <statusMap :status="booking.status" />
-                        <ul class="list-unstyled text-secondary">
-                            <li class="mb-2"><i class="bi bi-person-fill me-2 text-dark"></i><strong class="text-dark">Name:</strong> {{
-                                booking.firstname }} {{ booking.lastname }}</li>
-                            <li class="mb-2"><i class="bi bi-envelope-fill me-2 text-dark"></i><strong class="text-dark">Email:</strong>
-                                {{ booking.contactEmail }}</li>
-                            <li class="mb-2"><i class="bi bi-building me-2 text-dark"></i><strong class="text-dark">Dorm:</strong> {{
-                                booking.room?.dorm?.dormName ?? 'N/A' }}</li>
-                            <li class="mb-2"><i class="bi bi-door-open-fill me-2 text-dark"></i><strong class="text-dark">Room:</strong>
-                                {{ booking.room?.roomNumber ?? 'N/A' }}</li>
-                            <li class="mb-2"><i class="bi bi-calendar-check-fill me-2 text-dark"></i><strong class="text-dark">Move-In
-                                    Date:</strong> {{ formatDate(booking.moveInDate) }}</li>
-                            <li class="mb-2">
-                                <i class="bi bi-credit-card-fill me-2 text-dark"></i>
-                                <strong class="text-dark">Payments: </strong>
-                                <span v-if="booking.payment.length">
-                                    <span v-for="(pay, index) in booking.payment" :key="index">
-                                        {{ pay.paymentType }}<span v-if="index !== booking.payment.length - 1">, </span>
-                                    </span>
-                                </span>
-                                <span v-else>No payment yet</span>
-                            </li>
-
-                        </ul>
-
-                        <div class="d-flex justify-content-center gap-2 mt-3">
-                            <button class="btn btn-primary btn-sm w-100 px-3" @click="openTenant(booking.bookingID)">
-                                <i class="bi bi-eye-fill me-1"></i>
-                            </button>
-
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <statusMap :status="booking.status" />
                         </div>
+
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-light p-2 rounded-3 me-3">
+                                <i class="bi bi-person text-info fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">{{ booking.firstname }} {{ booking.lastname }}</h6>
+                                <small class="text-muted">{{ booking.contactEmail }}</small>
+                            </div>
+                        </div>
+
+                        <div class="bg-light rounded-4 p-3 mb-3">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Dorm</small>
+                                    <span class="fw-medium">{{ booking.room?.dorm?.dormName ?? 'N/A' }}</span>
+                                </div>
+                                <div class="col-6 border-start ps-3">
+                                    <small class="text-muted d-block">Room No.</small>
+                                    <span class="fw-medium">Room {{ booking.room?.roomNumber ?? 'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <ul class="list-unstyled small text-secondary mb-0">
+                            <li class="mb-2"><i class="bi bi-calendar-event me-2"></i><strong>Move-in:</strong> {{
+                                formatDate(booking.moveInDate) }}</li>
+                            <li>
+                                <i class="bi bi-wallet2 me-2"></i><strong>Payment:</strong>
+                                <span v-if="booking.payment.length" class="text-dark fw-medium">
+                                    {{booking.payment.map(p => p.paymentType).join(', ')}}
+                                </span>
+                                <span v-else class="text-danger italic">Unpaid</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 p-4 pt-0">
+                        <button class="btn btn-info w-100 text-white rounded-3 fw-bold shadow-sm"
+                            @click="openTenant(booking.bookingID)">
+                            Manage Application
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div v-if="lastPage > 1" class="d-flex justify-content-center my-4">
-            <nav>
-                <ul class="pagination pagination-sm shadow-sm">
+        <div v-if="lastPage > 1" class="d-flex justify-content-center mt-5">
+            <nav class="shadow-sm rounded-pill overflow-hidden border">
+                <ul class="pagination pagination-sm mb-0">
                     <li :class="['page-item', { disabled: currentPage === 1 }]">
-                        <button class="page-link" @click="handlePagination(currentPage - 1)"
-                            :disabled="currentPage === 1">
-                            &laquo; Prev
-                        </button>
+                        <button class="page-link border-0 px-4 py-2"
+                            @click="handlePagination(currentPage - 1)">Previous</button>
                     </li>
-                    <li class="page-item disabled">
-                        <span class="page-link">Page {{ currentPage }} of {{ lastPage }}</span>
+                    <li class="page-item disabled bg-light">
+                        <span class="page-link border-0 text-dark fw-bold px-4 py-2">{{ currentPage }} / {{ lastPage
+                            }}</span>
                     </li>
                     <li :class="['page-item', { disabled: currentPage === lastPage }]">
-                        <button class="page-link" @click="handlePagination(currentPage + 1)"
-                            :disabled="currentPage === lastPage">
-                            Next &raquo;
-                        </button>
+                        <button class="page-link border-0 px-4 py-2"
+                            @click="handlePagination(currentPage + 1)">Next</button>
                     </li>
                 </ul>
             </nav>
         </div>
 
-        <!--Modal Tenant Appoval-->
-        <!-- Use v-if to render the modal only if needed -->
-        <div v-if="VisibleModalApproval" class="modal fade show d-block" style="background: rgba(0, 0, 0, 0.5);"
-            tabindex="-1">
+        <div v-if="VisibleModalApproval" class="modal fade show d-block"
+            style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(5px);" tabindex="-1">
             <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content shadow-lg rounded-4 border-0">
-                    <!-- Header -->
-                    <div class="modal-header bg-info border-bottom-0">
-                        <h5 class="modal-title text-white fw-bold">
-                            🧾 Tenant Profile
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header bg-info px-4 py-3 border-0">
+                        <h5 class="modal-title text-white fw-bold d-flex align-items-center">
+                            <i class="bi bi-person-badge-fill me-2"></i> Application Assessment
                         </h5>
-                        <button type="button" class="btn-close" @click="VisibleModalApproval = false"></button>
+                        <button type="button" class="btn-close btn-close-white shadow-none"
+                            @click="VisibleModalApproval = false"></button>
                     </div>
 
-                    <!-- Body -->
-                    <div class="modal-body px-5">
-                        <!-- Profile Picture and Status -->
-                        <div class="text-center mb-4">
-                            <img :src="selectedtenant.pictureID"
-                                class="rounded-circle border border-3 border-light shadow-sm"
-                                style="width: 130px; height: 130px; object-fit: cover;" />
-                            <p class="mt-3">
-                                <statusMap :status="selectedtenant.status" />
-
-                            </p>
-                        </div>
-
-                        <!-- Information Grid -->
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <p><strong>👤 First Name:</strong> {{ selectedtenant.firstname }}</p>
-                                <p><strong>🎂 Age:</strong> {{ selectedtenant.age }}</p>
-                                <p><strong>📧 Email:</strong> {{ selectedtenant.contactEmail }}</p>
-                                <p><strong>📍 Address:</strong> {{ selectedtenant.room?.dorm?.address }}</p>
-                                <p><strong>🚪 Room #:</strong> {{ selectedtenant.room?.roomNumber }}</p>
-                                <p><strong>🚪 Move in date #:</strong> {{ formatDate(selectedtenant.moveInDate) }}</p>
-
+                    <div class="modal-body p-4" style="max-height: 80vh; overflow-y: auto;">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-md-auto text-center">
+                                <img :src="selectedtenant.pictureID"
+                                    class="rounded-circle shadow border border-4 border-white"
+                                    style="width: 120px; height: 120px; object-fit: cover;" />
                             </div>
-                            <div class="col-md-6">
-                                <p><strong>👤 Last Name:</strong> {{ selectedtenant.lastname }}</p>
-                                <p><strong>🚻 Gender:</strong> {{ selectedtenant.gender }}</p>
-                                <p><strong>📱 Contact:</strong> {{ selectedtenant.contactNumber }}</p>
-                                <p><strong>🏠 Dorm:</strong> {{ selectedtenant.room?.dorm?.dormName || 'N/A' }}</p>
-                                <p><strong>💰 Price:</strong> ₱{{
-                                    Number(selectedtenant.room?.price).toLocaleString(undefined, {
-                                    minimumFractionDigits: 2
-                                    }) }}</p>
-                                <p><strong>🚪 Move out date #:</strong> {{ formatDate(selectedtenant?.moveOutDate) }}
-                                </p>
-
+                            <div class="col">
+                                <h4 class="fw-bold text-dark mb-1">{{ selectedtenant.firstname }} {{
+                                    selectedtenant.lastname }}</h4>
+                                <div class="d-flex gap-2">
+                                    <statusMap :status="selectedtenant.status" />
+                                    <span class="badge bg-light text-muted border">{{ selectedtenant.gender }}</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="mb-2 mt-2">
-                            <select class="form-select" v-model="status">
-                                <option value="" disabled selected>Select Action</option>
-                                <option value="pending"
-                                    v-if="['cancelled', 'rejected'].includes(selectedtenant.status)">
-                                    Pending - Awaiting Confirmation
-                                </option>
 
-                                <option value="confirmed"
-                                    v-if="['cancelled', 'rejected', 'pending'].includes(selectedtenant.status)">
-                                    Confirmed - Tenant To Pay</option>
-                                <option value="approved"
-                                    v-if="['cancelled', 'rejected', 'paid'].includes(selectedtenant.status)">
-                                    Approved
-                                    - Booking Approved</option>
-                                <option value="rejected">Rejected - User Initiated</option>
-                            </select>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-4 border-start border-info border-4">
+                                    <p class="mb-1 small text-muted text-uppercase">Contact Information</p>
+                                    <div class="mb-2"><strong>Email:</strong> {{ selectedtenant.contactEmail }}</div>
+                                    <div><strong>Phone:</strong> {{ selectedtenant.contactNumber }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-4 border-start border-primary border-4">
+                                    <p class="mb-1 small text-muted text-uppercase">Accommodation Details</p>
+                                    <div class="mb-2"><strong>Dorm:</strong> {{ selectedtenant.room?.dorm?.dormName }}
+                                    </div>
+                                    <div><strong>Room:</strong> #{{ selectedtenant.room?.roomNumber }}</div>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Payment Image -->
-                        <div class="mb-2" v-if="selectedtenant.status === 'paid'">
-                            <div class="text-center mt-4" v-if="selectedtenant.payment.length">
-                                <p><strong>💳 Payment Type:</strong> {{ selectedtenant.payment[0].paymentType }}</p>
+                        <div v-if="selectedtenant.status === 'paid' && selectedtenant.payment.length"
+                            class="mb-4 text-center">
+                            <h6 class="fw-bold mb-3 text-start"><i class="bi bi-receipt me-2"></i>Payment Verification
+                            </h6>
+                            <div
+                                class="card border border-info border-opacity-25 bg-info bg-opacity-10 rounded-4 p-3 d-inline-block">
+                                <p class="mb-2"><strong>Method:</strong> {{ selectedtenant.payment[0].paymentType }}</p>
                                 <img :src="selectedtenant.payment[0].paymentImage"
-                                    class="img-thumbnail rounded shadow-sm mt-2"
-                                    style="width: 220px; height: 220px; object-fit: cover; cursor: pointer;"
+                                    class="rounded-3 shadow-sm cursor-pointer img-hover-zoom"
+                                    style="max-width: 250px; height: auto; object-fit: cover;"
                                     @click="showFullImage = true" />
+                                <p class="small text-info mt-2 mb-0"><i class="bi bi-zoom-in me-1"></i>Click to expand
+                                </p>
                             </div>
                         </div>
-                        <div class="mt-2"></div>
-                        <BookingStatus :status="selectedtenant.status" role="landlord" />
+
+                        <hr class="my-4 opacity-50">
+
+                        <div class="row align-items-end g-3">
+                            <div class="col-md-7">
+                                <label class="fw-bold mb-2">Update Application Status</label>
+                                <select class="form-select border-info shadow-none py-2" v-model="status">
+                                    <option value="" disabled>Select status...</option>
+                                    <option value="pending"
+                                        v-if="['cancelled', 'rejected'].includes(selectedtenant.status)">Pending
+                                        Approval</option>
+                                    <option value="confirmed"
+                                        v-if="['cancelled', 'rejected', 'pending'].includes(selectedtenant.status)">
+                                        Confirm - Wait for Payment</option>
+                                    <option value="approved"
+                                        v-if="['cancelled', 'rejected', 'paid'].includes(selectedtenant.status)">Approve
+                                        - Finalize Booking</option>
+                                    <option value="rejected">Reject Application</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <BookingStatus :status="selectedtenant.status" role="landlord" />
+                            </div>
+                        </div>
                     </div>
-                    <!-- Footer -->
-                    <div class="modal-footer justify-content-between bg-light border-top-0 px-4 py-3">
-                        <button class="btn btn-outline-primary px-4" @click="messagePage(selectedtenant.fktenantID)">
-                            💬 Message Tenant
+
+                    <div class="modal-footer bg-light border-0 px-4 py-3 justify-content-between">
+                        <button class="btn btn-outline-info rounded-3" @click="messagePage(selectedtenant.fktenantID)">
+                            <i class="bi bi-chat-dots-fill me-2"></i>Message Tenant
                         </button>
-                        <button class="btn btn-success" @click="handleBookingAction(selectedtenant.bookingID)">
-                            Update Booking</button>
+                        <button class="btn btn-success px-4 rounded-3 fw-bold"
+                            @click="handleBookingAction(selectedtenant.bookingID)">
+                            Submit Changes
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="modal fade show" tabindex="-1" style="display: block;" v-if="showFullImage"
-        @click.self="showFullImage = false">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-body p-0 position-relative bg-dark">
-                    <img :src="selectedtenant.payment[0].paymentImage" class="img-fluid w-100"
-                        style="object-fit: contain; max-height: 90vh;" />
-                    <button type="button"
-                        class="btn-close position-absolute top-0 end-0 m-3 bg-white p-2 rounded-circle"
-                        aria-label="Close" @click="showFullImage = false"></button>
-                </div>
-                <div class="modal-footer justify-content-center bg-light border-top">
-                   
+
+        <div v-if="showFullImage" class="modal fade show d-block" style="background: rgba(0,0,0,0.9);"
+            @click.self="showFullImage = false">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <div class="modal-content bg-transparent border-0 text-end">
+                    <button class="btn-close btn-close-white ms-auto mb-2" @click="showFullImage = false"></button>
+                    <img :src="selectedtenant.payment[0].paymentImage" class="img-fluid rounded-4 mx-auto"
+                        style="max-height: 85vh; object-fit: contain;" />
                 </div>
             </div>
         </div>
+
+        <Modalconfirmation ref="modal" />
+        <Toastcomponents ref="toast" />
     </div>
-    <Modalconfirmation ref="modal" />
-    <Toastcomponents ref="toast" />
-
-
-
 </template>
+
+<style scoped>
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.ls-1 {
+    letter-spacing: 1px;
+}
+
+.img-hover-zoom {
+    transition: transform 0.3s ease;
+}
+
+.img-hover-zoom:hover {
+    transform: scale(1.02);
+}
+
+.pagination .page-link {
+    color: #6c757d;
+    background-color: white;
+}
+
+.pagination .page-item:not(.disabled) .page-link:hover {
+    background-color: #f8f9fa;
+    color: #4edce2;
+}
+</style>
 <script>
 import axios from 'axios';
 import Toastcomponents from '@/components/Toastcomponents.vue';

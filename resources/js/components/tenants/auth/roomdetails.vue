@@ -1,387 +1,437 @@
 <template>
-    <Loader ref="loader" />
-    <Toastcomponents ref="toast" />
-    <NotificationList ref="toastRef" />
+    <div v-if="this.is_deactivated === 0">
+        <Loader ref="loader" />
+        <Toastcomponents ref="toast" />
+        <NotificationList ref="toastRef" />
 
-    <div class="m-3 my-4" v-if="dorm">
-        <!-- Header -->
-        <div class="row mb-4 align-items-center border-bottom pb-3 shadow-sm rounded bg-light px-3 py-3">
-            <div class="col-12 col-md-8 mb-2 mb-md-0">
-                <h2 class="fw-bold text-primary mb-1">{{ this.landlordname }}</h2>
-                <p class="text-muted mb-0"><i class="bi bi-clock"></i> Posted {{ formatDate(dorm.dorm.created_at) }}</p>
-            </div>
-            <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end justify-content-start">
-                <button class="btn btn-primary px-3 py-2 rounded-pill d-flex align-items-center" @click="askAI">
-                    <i class="bi bi-robot fs-5 me-2"></i> Smart Guide
-                </button>
-
-                <button class="btn btn-outline-success px-3 py-2 rounded-pill d-flex align-items-center"
-                    @click="messagePage">
-                    <i class="bi bi-envelope-fill fs-5 me-2"></i> Message
-                </button>
-            </div>
-        </div>
-
-        <!-- Main Content -->
-        <div class="row gy-4">
-            <!-- Images Section -->
-            <div class="col-12 col-md-4">
-                <div class="mb-3 border rounded overflow-hidden shadow-sm">
-                    <img :src="mainImage" alt="Main Image" class="rounded border w-100"
-                        style="height: 250px; object-fit: cover;" />
+        <div class="container-fluid py-4 bg-light" v-if="dorm">
+            <div class="row mb-4 align-items-center bg-white shadow-sm border rounded-4 px-4 py-3 mx-1">
+                <div class="col-12 col-md-8">
+                    <nav aria-label="breadcrumb" class="mb-1">
+                        <ol class="breadcrumb mb-0 small text-uppercase fw-bold letter-spacing-1">
+                            <li class="breadcrumb-item text-primary">Dormitory Listing</li>
+                            <li class="breadcrumb-item active">{{ dorm.dorm.buildingType }}</li>
+                        </ol>
+                    </nav>
+                    <h2 class="fw-bold text-dark mb-1">{{ this.landlordname }}</h2>
+                    <p class="text-muted mb-0 small">
+                        <i class="bi bi-calendar-event me-1"></i> Listed on {{ formatDate(dorm.dorm.created_at) }}
+                    </p>
                 </div>
-                <div class="d-flex gap-2 flex-wrap">
-                    <div v-for="(img, index) in images" :key="index" class="flex-grow-1" style="max-width: 32%;">
-                        <img :src="img" :alt="'Thumbnail ' + (index + 1)"
-                            class="rounded border clickable-thumbnail w-100"
-                            :class="{ 'border-primary': mainImage === img }" @click="changeMainImage(img)"
-                            style="height: 80px; object-fit: cover; cursor: pointer;" />
-                    </div>
-                </div>
-            </div>
-
-            <!-- Amenities and Room Features -->
-            <div class="col-12 col-md-4">
-                <div class="bg-light rounded p-3 shadow-sm mb-3">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-stars me-2 text-primary"></i>Amenities</h5>
-                    <ul class="ps-3 mb-0">
-                        <li v-for="(aminity, index) in displayedAmenities" :key="aminity.id">
-                            {{ aminity.aminityName }}
-                        </li>
-                    </ul>
-                    <div class="text-center mt-2" v-if="amenities.length > 3">
-                        <a href="#" class="text-decoration-none text-primary fw-semibold"
-                            @click.prevent="amenitiesShowMore = !amenitiesShowMore">
-                            {{ amenitiesShowMore ? '-- Show Less --' : '-- More --' }}
-                        </a>
-                    </div>
-                </div>
-
-                <div class="bg-light rounded p-3 shadow-sm">
-                    <h5 class="fw-bold mb-2"><i class="bi bi-door-open me-2"></i>Rating and Review</h5>
-                    <div class="text-muted mb-2" style="white-space: pre-line;">
-                        <div class="text-warning mb-1" style="font-size: 1.5rem;">
-                            <i v-for="n in 5" :key="n" :class="getStarClass(n)"></i>
-                            <span class="ms-2 fw-bold text-dark" style="font-size: 1rem;">
-                                {{ averagePercentage }}%
-                            </span>
-                        </div>
-                        <p class="mb-1" style="font-size: 1rem;">
-                            <i class="bi bi-people-fill text-secondary me-2"></i>
-                            <strong>Total Reviews:</strong> {{ totalReviewers }}
-                        </p>
-                    </div>
-                    <button class="btn btn-warning btn-sm w-100" @click="clickRatingandReview()">
-                        Rating and Review
+                <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end mt-3 mt-md-0">
+                    <button class="btn btn-primary px-4 py-2 rounded-pill shadow-sm fw-bold d-flex align-items-center"
+                        @click="askAI">
+                        <i class="bi bi-stars me-2"></i> Smart Guide
+                    </button>
+                    <button class="btn btn-outline-dark px-4 py-2 rounded-pill fw-bold d-flex align-items-center"
+                        @click="messagePage">
+                        <i class="bi bi-chat-dots-fill me-2"></i> Message
                     </button>
                 </div>
             </div>
 
-            <!-- Rules and Contact -->
-            <div class="col-12 col-md-4">
-                <div class="bg-light rounded p-3 shadow-sm mb-3">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Rules & Policies</h5>
-                    <ul class="ps-3 mb-0 text-muted">
-                        <li v-for="(rule, index) in displayedRulesAndPolicy" :key="rule.id">
-                            {{ rule.rulesName }}
-                        </li>
-                    </ul>
-                    <div class="text-center mt-2" v-if="rulesAndPolicy.length > 3">
-                        <a href="#" class="text-decoration-none text-primary fw-semibold"
-                            @click.prevent="rulesAndPolicyShowMore = !rulesAndPolicyShowMore">
-                            {{ rulesAndPolicyShowMore ? '-- Show Less --' : '-- More --' }}
-                        </a>
-                    </div>
-                </div>
-
-                <div class="bg-light rounded p-3 shadow-sm">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Contact
-                        Information</h5>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ dorm.dorm.contactPhone }}
-                        </li>
-                        <li><i class="bi bi-envelope me-2 text-muted"></i>{{ dorm.dorm.contactEmail }}</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Property Details and Form -->
-        <div class="row mt-3 gy-4">
-            <!-- Property Details -->
-            <div class="col-12 col-md-8">
-                <div class="border rounded p-3 shadow-sm bg-white">
-                    <div class="row g-3">
-                        <div class="col-md-8">
-                            <h4 class="fw-bold text-primary mb-2">
-                                <i class="bi bi-house-door-fill me-2"></i>{{ dorm.dorm.dormName }}
-                            </h4>
-                            <p class="text-muted mb-2"><i class="bi bi-geo-alt-fill me-2"></i>{{
-                                dorm.dorm.address.replace('at the back of ', '') }}</p>
-                            <div class="d-flex flex-wrap gap-2 mb-2">
-                                <span class="badge d-inline-flex align-items-center px-2 py-1 fs-6" :class="{
-                                    'bg-success': dorm.dorm.availability === 'Available',
-                                    'bg-danger': dorm.dorm.availability === 'Not Available'
-                                }">
-                                    <i class="bi" :class="{
-                                        'bi-check-circle-fill me-1': dorm.dorm.availability === 'Available',
-                                        'bi-x-circle-fill me-1': dorm.dorm.availability === 'Not Available'
-                                    }"></i>
-                                    {{ dorm.dorm.availability }}
+            <div class="row g-4 mx-1">
+                <div class="col-12 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                        <div class="position-relative">
+                            <img :src="mainImage" alt="Main Image" class="w-100"
+                                style="height: 320px; object-fit: cover;" />
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="badge bg-white text-dark shadow-sm px-3 py-2 rounded-pill fw-bold">
+                                    <i class="bi bi-camera me-1"></i> {{ images.length }} Photos
                                 </span>
                             </div>
-                            <p class="mb-1"><strong>Occupancy Type:</strong> {{ dorm.dorm.occupancyType }}</p>
-                            <p class="mb-1"><strong>Building Type:</strong> {{ dorm.dorm.buildingType }}</p>
-                            <p class="mb-1"><strong>Rooms Available:</strong> {{ dorm.dorm.totalRooms > 0 ?
-                                dorm.dorm.totalRooms + ' room(s)' : 'No rooms available' }}</p>
-                            <p class="mb-2"><strong>Total tenants currently residing:</strong> {{
-                                dorm.dorm.totalCapacity }} tenant(s)</p>
-                            <p><strong>Description: </strong>{{ dorm.dorm.description }}
-                            </p>
                         </div>
-                        <div class="col-md-4">
-                            <div class="ratio ratio-4x3">
-                                <div id="map" style="width: 100%; height: 200px;"></div>
+                        <div class="card-body bg-white p-2">
+                            <div class="d-flex gap-2 overflow-auto pb-2 custom-scrollbar">
+                                <div v-for="(img, index) in images" :key="index" class="flex-shrink-0">
+                                    <img :src="img" class="rounded-3 border-2 clickable-thumbnail"
+                                        :class="{ 'border-primary': mainImage === img, 'border-transparent': mainImage !== img }"
+                                        @click="changeMainImage(img)"
+                                        style="width: 80px; height: 65px; object-fit: cover; cursor: pointer; transition: 0.3s;" />
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <h5 class="fw-bold mt-3 mb-2"><i class="bi bi-cash-coin me-2"></i>Room Pricing</h5>
-                    <div class="card shadow-sm mb-3 p-2" style="max-height: 350px; overflow-y: auto;">
-                        <div class="d-flex align-items-center mb-2">
-                            <h6 class="mb-0 fw-bold">Room Types & Monthly Rates</h6>
-                            <i class="bi bi-building ms-2 fs-5 text-primary"></i>
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-geo-alt text-danger me-2"></i>Location
+                            </h6>
                         </div>
-                        <div v-if="rooms.length === 0" class="text-muted fst-italic">No rooms available</div>
-                        <div v-else class="row g-2">
-                            <div v-for="room in rooms" :key="room.roomID" class="col-12 col-sm-6 col-lg-4">
-                                <div class="card h-100 border-primary shadow-sm" @click="roomDetails(room.roomID)">
-                                    <div class="card-body">
-                                        <h6 class="card-title fw-semibold">{{ room.roomType }}</h6>
-                                        <p class="card-text fs-6 text-success">₱{{ room.price.toLocaleString() }}</p>
+                        <div id="map" style="width: 100%; height: 220px;"></div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h4 class="fw-bold text-dark mb-0">{{ dorm.dorm.dormName }}</h4>
+                            <span
+                                :class="['badge rounded-pill px-3 py-2', dorm.dorm.availability === 'Available' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger']">
+                                <i
+                                    :class="['bi me-1', dorm.dorm.availability === 'Available' ? 'bi-check-circle-fill' : 'bi-x-circle-fill']"></i>
+                                {{ dorm.dorm.availability }}
+                            </span>
+                        </div>
+                        <p class="text-muted"><i class="bi bi-geo-alt-fill me-1"></i> {{ dorm.dorm.address.replace('at the back of ', '') }}</p>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 h-100">
+                                    <small class="text-muted d-block mb-1 text-uppercase fw-bold"
+                                        style="font-size: 0.7rem;">Occupancy</small>
+                                    <span class="fw-bold text-dark">{{ dorm.dorm.occupancyType }}</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 h-100">
+                                    <small class="text-muted d-block mb-1 text-uppercase fw-bold"
+                                        style="font-size: 0.7rem;">Available Rooms</small>
+                                    <span class="fw-bold text-dark">{{ dorm.dorm.totalRooms > 0 ? dorm.dorm.totalRooms :
+                                        'Full' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-dark mb-2">Description</h6>
+                        <p class="text-muted small mb-0" style="line-height: 1.6;">{{ dorm.dorm.description }}</p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-tag-fill text-primary me-2"></i>Available
+                            Room Options</h6>
+                        <div v-if="rooms.length === 0" class="text-muted fst-italic py-3">No room types currently
+                            available.</div>
+                        <div v-else class="row g-3">
+                            <div v-for="room in rooms" :key="room.roomID" class="col-12 col-sm-6">
+                                <div class="p-3 rounded-4 border border-light bg-light hover-shadow transition"
+                                    style="cursor: pointer;" @click="roomDetails(room.roomID)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-0">{{ room.roomType }}</h6>
+                                            <span class="text-primary fw-bold">₱{{ room.price.toLocaleString() }}<small
+                                                    class="text-muted fw-normal">/mo</small></span>
+                                        </div>
+                                        <i class="bi bi-chevron-right text-muted"></i>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Booking Form -->
-            <div class="col-12 col-md-4">
-                <form class="border rounded p-3 shadow-sm bg-white">
-                    <h5 class="fw-bold mb-3 text-center text-primary"><i class="bi bi-calendar-check-fill me-2"></i>Fill
-                        up your Information</h5>
-                    <!-- Form Fields -->
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">First Name</label>
-                        <input type="text" v-model="firstname" class="form-control shadow-sm"
-                            placeholder="Enter your first name" />
-                        <span v-if="errors.firstname" class="text-danger small">{{ errors.firstname[0] }}</span>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">Last Name</label>
-                        <input type="text" v-model="lastname" class="form-control shadow-sm"
-                            placeholder="Enter your last name" />
-                        <span v-if="errors.lastname" class="text-danger small">{{ errors.lastname[0] }}</span>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">Contact Number</label>
-                        <input type="text" v-model="contactInfo" class="form-control shadow-sm"
-                            placeholder="Enter your phone number" />
-                        <span v-if="errors.contactInfo" class="text-danger small">{{ errors.contactInfo[0] }}</span>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">Email Address</label>
-                        <input type="email" v-model="email" class="form-control shadow-sm"
-                            placeholder="email@example.com" />
-                        <span v-if="errors.email" class="text-danger small">{{ errors.email[0] }}</span>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">Age</label>
-                        <input type="number" v-model.number="age" class="form-control shadow-sm" min="15" max="60"
-                            placeholder="Enter your age" />
-                        <span v-if="errors.age" class="text-danger small">{{ errors.age[0] }}</span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Sex</label>
-                        <select v-model="sex" class="form-select shadow-sm">
-                            <option value="" disabled>Select</option>
-                            <option>Male</option>
-                            <option>Female</option>
-                        </select>
-                        <span v-if="errors.sex" class="text-danger small">{{ errors.sex[0] }}</span>
-                    </div>
-
-                    <button type="button" @click="submitTenantInformation"
-                        class="btn btn-primary w-100 fw-bold">Submit</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div v-if="VisibleImagePostModal" class="modal fade show d-block w-100" tabindex="-1"
-        style="background-color: rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-xl modal-dialog-centered ">
-            <div class="modal-content shadow-lg rounded-4 overflow-hidden py-1">
-                <!-- Header -->
-                <div class="modal-header  text-black">
-                    <h5 class="modal-title">Upload ID PICTURE</h5>
-                    <button type="button" class="btn-close" @click="closeImageModal"></button>
-                </div>
-                <!-- Upload Container -->
-                <div v-if="isImage" class="container border border-secondary rounded-3  p-4 mb-3 text-center"
-                    style="cursor: pointer;" @click="triggeridPictureImage">
-                    <!-- Hidden File Input -->
-                    <input ref="idPicturesInput" class="d-none" type="file" accept="image/*" @change="handleidPictre" />
-
-                    <!-- Upload Prompt -->
-                    <div class="d-flex flex-column align-items-center text-center mb-3">
-                        <img :src="id_picture" alt="Payment Icon" style="max-width: 60px; height: auto;" class="mb-2" />
-                        <h5 class="text-secondary mt-2">Upload ID Image</h5>
-                        <small class="text-muted">Click to browse and select an image file</small>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                                <h6 class="fw-bold text-dark mb-3 small text-uppercase">Amenities</h6>
+                                <ul class="list-unstyled mb-0">
+                                    <li v-for="aminity in displayedAmenities" :key="aminity.id" class="mb-2 small">
+                                        <i class="bi bi-check2-circle text-primary me-2"></i> {{ aminity.aminityName }}
+                                    </li>
+                                </ul>
+                                <button v-if="amenities.length > 3"
+                                    class="btn btn-link btn-sm text-decoration-none p-0 mt-2 fw-bold"
+                                    @click="amenitiesShowMore = !amenitiesShowMore">
+                                    {{ amenitiesShowMore ? 'Show Less' : 'Show More' }}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                                <h6 class="fw-bold text-dark mb-3 small text-uppercase">House Rules</h6>
+                                <ul class="list-unstyled mb-0 text-muted">
+                                    <li v-for="rule in displayedRulesAndPolicy" :key="rule.id"
+                                        class="mb-2 small d-flex align-items-start">
+                                        <i class="bi bi-info-circle text-warning me-2 mt-1"></i> {{ rule.rulesName }}
+                                    </li>
+                                </ul>
+                                <button v-if="rulesAndPolicy.length > 3"
+                                    class="btn btn-link btn-sm text-decoration-none p-0 mt-2 fw-bold"
+                                    @click="rulesAndPolicyShowMore = !rulesAndPolicyShowMore">
+                                    {{ rulesAndPolicyShowMore ? 'Show Less' : 'Show More' }}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Preview Container -->
-                <div v-if="idPicturePreview" class="text-center mb-3">
-                    <img :src="idPicturePreview" alt="Uploaded ID Image" class="img-fluid rounded mb-2 shadow-sm"
-                        style="max-height: 250px;" />
-                    <div>
-                        <button type="button" @click="removeidPicture" class="btn  btn-sm"
-                            style="background-color: red; color: white;">
-                            Remove Uploaded Image
+                <div class="col-12 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-center bg-white">
+                        <h6 class="fw-bold text-dark mb-2">Overall Rating</h6>
+                        <div class="text-warning fs-3 mb-1">
+                            <i v-for="n in 5" :key="n" :class="getStarClass(n)"></i>
+                        </div>
+                        <h3 class="fw-bold mb-0">{{ averagePercentage }}%</h3>
+                        <p class="text-muted small mb-3">from {{ totalReviewers }} reviewers</p>
+                        <button class="btn btn-warning w-100 rounded-pill fw-bold text-white shadow-sm"
+                            @click="clickRatingandReview()">
+                            Read Reviews
                         </button>
                     </div>
 
+                    <div class="card border-0 shadow-lg rounded-4 p-4 sticky-top" style="top: 20px; z-index: 10;">
+                        <h5 class="fw-bold text-dark mb-4 text-center">Inquire Now</h5>
+                        <form>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Full Name</label>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <input type="text" v-model="firstname"
+                                            class="form-control form-control-sm border-0 bg-light p-2"
+                                            placeholder="First" />
+                                        <span v-if="errors.firstname" class="text-danger smaller">{{ errors.firstname[0]
+                                            }}</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" v-model="lastname"
+                                            class="form-control form-control-sm border-0 bg-light p-2"
+                                            placeholder="Last" />
+                                        <span v-if="errors.lastname" class="text-danger smaller">{{ errors.lastname[0]
+                                            }}</span>
+                                    </div>
+                                </div>
+                            </div>
 
-                </div>
-                <div class="d-flex justify-content-center align-items-center">
-                    <button type="button" class="custom-btn mb-3 w-50" @click="tenantIdpicture">
-                        Select a room
-                    </button>
-                </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Contact Info</label>
+                                <input type="text" v-model="contactInfo"
+                                    class="form-control form-control-sm border-0 bg-light p-2 mb-2"
+                                    placeholder="Phone Number" />
+                                <input type="email" v-model="email"
+                                    class="form-control form-control-sm border-0 bg-light p-2"
+                                    placeholder="Email Address" />
+                            </div>
 
+                            <div class="row g-2 mb-4">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Age</label>
+                                    <input type="number" v-model.number="age"
+                                        class="form-control form-control-sm border-0 bg-light p-2" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Sex</label>
+                                    <select v-model="sex" class="form-select form-select-sm border-0 bg-light p-2">
+                                        <option value="" disabled>Select</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="button" @click="submitTenantInformation"
+                                class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow">
+                                Submit Interest
+                            </button>
+                            <p class="text-center text-muted smaller mt-3 mb-0">Our team will contact you within 24hrs.
+                            </p>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-    <div v-if="roomDetailsModal" class="modal fade show d-block w-100" tabindex="-1"
-        style="background-color: rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content shadow-lg rounded-4 overflow-hidden py-1">
-                <!-- Header -->
-                <div class="modal-header text-black border-bottom">
-                    <h5 class="modal-title">{{ selectedRoomDetails.roomType || 'Room Details' }}</h5>
-                    <button type="button" class="btn-close" @click="roomDetailsModal = false"></button>
-                </div>
 
-                <!-- Body -->
-                <div class="modal-body">
-                    <div class="row g-4">
-                        <!-- Left: Room Images / Carousel -->
-                        <div class="col-md-6">
-                            <div v-if="selectedRoomDetails.roomImages" class="overflow-hidden rounded shadow-sm">
-                                <img :src="selectedRoomDetails.roomImages"
-                                    class="img-fluid w-100 h-100 object-fit-cover" alt="Room Image">
+        <div v-if="VisibleImagePostModal" class="modal fade show d-block" tabindex="-1"
+            style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(5px);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+                    <div class="modal-header border-0 pb-0">
+                        <button type="button" class="btn-close shadow-none" @click="closeImageModal"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center">
+                        <h4 class="fw-bold mb-2 text-dark">Identity Verification</h4>
+                        <p class="text-muted mb-4 small">To proceed with booking, please upload a clear image of your
+                            valid ID.</p>
+
+                        <div v-if="!idPicturePreview" @click="triggeridPictureImage"
+                            class="upload-zone rounded-4 border-2 border-dashed p-5 d-flex flex-column align-items-center"
+                            style="cursor: pointer; background: #f8fafc; border-color: #cbd5e1; transition: 0.3s;">
+                            <input ref="idPicturesInput" class="d-none" type="file" accept="image/*"
+                                @change="handleidPictre" />
+                            <i class="bi bi-cloud-arrow-up fs-1 text-primary mb-2"></i>
+                            <span class="fw-bold text-dark">Click to Browse</span>
+                            <span class="text-muted smaller">JPG, PNG up to 5MB</span>
+                        </div>
+
+                        <div v-if="idPicturePreview" class="mt-2 position-relative">
+                            <img :src="idPicturePreview" class="img-fluid rounded-4 shadow-sm border"
+                                style="max-height: 250px;" />
+                            <button type="button" @click="removeidPicture"
+                                class="btn btn-danger btn-sm rounded-pill position-absolute top-0 end-0 m-2">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100 py-2 mt-4 rounded-pill fw-bold shadow-sm"
+                            :disabled="!idPicturePreview" @click="tenantIdpicture">
+                            Next: Select a Room
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="roomDetailsModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.7);">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5">
+                            <div v-if="selectedRoomDetails.roomImages" class="h-100">
+                                <img :src="selectedRoomDetails.roomImages" class="w-100 h-100 object-fit-cover"
+                                    style="min-height: 300px;">
                             </div>
                             <div v-else
-                                class="border rounded d-flex align-items-center justify-content-center p-5 text-muted">
-                                No image available
+                                class="h-100 d-flex align-items-center justify-content-center bg-light text-muted">
+                                <i class="bi bi-image fs-1"></i>
                             </div>
                         </div>
-
-                        <!-- Right: Room Info -->
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <h5 class="fw-bold mb-1">{{ selectedRoomDetails.roomType || 'Room Type' }}</h5>
-                                <p class="text-success fs-5 mb-0">₱{{ selectedRoomDetails.price?.toLocaleString() }}</p>
-                                <small class="text-muted">{{ selectedRoomDetails.furnishing_status || 'Furnishing info not available' }}</small>
+                        <div class="col-md-7">
+                            <div class="modal-header border-0 pb-0">
+                                <h5 class="fw-bold text-dark mb-0">{{ selectedRoomDetails.roomType }}</h5>
+                                <button type="button" class="btn-close shadow-none"
+                                    @click="roomDetailsModal = false"></button>
                             </div>
-
-                            <hr class="my-3">
-
-                            <div class="mb-3">
-                                <h6 class="fw-semibold">Area</h6>
-                                <p>{{ selectedRoomDetails.areaSqm }} sqm</p>
-                            </div>
-
-                            <div class="mb-3">
-                                <h6 class="fw-semibold">Features</h6>
-                                <div v-if="selectedRoomDetails.features && selectedRoomDetails.features.length > 0"
-                                    class="d-flex flex-wrap gap-2 overflow-auto" style="max-height: 150px;">
-                                    <span v-for="feature in selectedRoomDetails.features" :key="feature.id"
-                                        class="badge bg-success text-white">
-                                        {{ feature.featureName }}
+                            <div class="modal-body p-4">
+                                <div class="d-flex align-items-center gap-3 mb-4">
+                                    <span class="fs-3 fw-bold text-success">₱{{
+                                        selectedRoomDetails.price?.toLocaleString() }}</span>
+                                    <span
+                                        :class="['badge rounded-pill', selectedRoomDetails.availability ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger']">
+                                        {{ selectedRoomDetails.availability ? 'Ready to Book' : 'Occupied' }}
                                     </span>
                                 </div>
-                                <div v-else class="text-muted fst-italic">
-                                    No features
+                                <div class="row g-3 mb-4">
+                                    <div class="col-6">
+                                        <small class="text-muted d-block fw-bold mb-1">Floor Area</small>
+                                        <p class="mb-0"><i class="bi bi-aspect-ratio me-2 text-primary"></i>{{
+                                            selectedRoomDetails.areaSqm }} sqm</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted d-block fw-bold mb-1">Status</small>
+                                        <p class="mb-0"><i class="bi bi-house-check me-2 text-primary"></i>{{
+                                            selectedRoomDetails.furnishing_status || 'Standard' }}</p>
+                                    </div>
                                 </div>
-                            </div>
-
-
-                            <div class="mb-3">
-                                <h6 class="fw-semibold">Availability</h6>
-                                <span
-                                    :class="selectedRoomDetails.availability ? 'badge bg-success' : 'badge bg-danger'">
-                                    {{ selectedRoomDetails.availability ? 'Available' : 'Not Available' }}
-                                </span>
+                                <h6 class="fw-bold text-dark small text-uppercase mb-3">Room Inclusions</h6>
+                                <div class="d-flex flex-wrap gap-2 mb-4">
+                                    <span v-for="feature in selectedRoomDetails.features" :key="feature.id"
+                                        class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-medium">
+                                        <i class="bi bi-star-fill text-warning me-1 small"></i> {{ feature.featureName
+                                        }}
+                                    </span>
+                                </div>
+                                <button type="button" class="btn btn-dark w-100 py-2 rounded-pill fw-bold"
+                                    @click="roomDetailsModal = false">Continue</button>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- Footer -->
-                <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-secondary" @click="roomDetailsModal = false">Close</button>
+        <div v-if="askAIModal" class="modal fade show d-block" tabindex="-1"
+            style="background: rgba(13, 110, 253, 0.15); backdrop-filter: blur(8px);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 shadow-lg">
+                    <div class="modal-header text-white border-0"
+                        style="background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);">
+                        <h5 class="modal-title d-flex align-items-center fw-bold">
+                            <i class="bi bi-stars me-2"></i> Smart Guide Assistant
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" @click="askAIModal = false"></button>
+                    </div>
+                    <div class="modal-body p-4 bg-light">
+                        <div v-if="aiResponse" class="mb-4 animate__animated animate__fadeIn">
+                            <div class="d-flex align-items-start gap-2">
+                                <div class="bg-primary text-white rounded-circle p-2 d-flex shadow-sm">
+                                    <i class="bi bi-robot"></i>
+                                </div>
+                                <div class="bg-white p-3 rounded-4 shadow-sm border border-primary-subtle text-dark"
+                                    style="font-size: 0.95rem; line-height: 1.6;">
+                                    {{ aiResponse }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-4 p-3 shadow-sm border">
+                            <label class="form-label fw-bold text-dark small mb-2">Ask a question about {{
+                                selectedDormAI.dormName }}</label>
+                            <textarea v-model="aiQuestion"
+                                class="form-control border-0 bg-light rounded-3 p-3 shadow-none" rows="3"
+                                placeholder="Is there a curfew? Are utilities included?"></textarea>
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-link text-decoration-none text-muted fw-bold small"
+                                    @click="askAIModal = false">Close</button>
+                                <button type="button" class="btn btn-primary px-4 rounded-pill fw-bold shadow-sm"
+                                    @click="sendToAI" :disabled="!aiQuestion.trim()">
+                                    <i class="bi bi-send-fill me-2"></i> Ask
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <Modalconfirmation ref="modal" />
     </div>
-    <div v-if="askAIModal" class="modal fade show d-block w-100" tabindex="-1"
-        style="background-color: rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content shadow-lg rounded-4 overflow-hidden">
 
-                <!-- Header -->
-                <div class="modal-header bg-gradient ">
-                    <h5 class="modal-title d-flex align-items-center">
-                        <i class="bi bi-robot fs-4 me-2"></i> Smart Guide for {{ selectedDormAI.dormName }}
-                    </h5>
-                    <button type="button" class="btn-close btn-close-black" @click="askAIModal = false"></button>
+    <div v-else>
+        <div class="d-flex justify-content-center align-items-center vh-100 bg-white">
+            <div class="text-center p-5" style="max-width: 450px;">
+                <div class="mb-4 text-danger opacity-25">
+                    <i class="bi bi-shield-lock-fill" style="font-size: 6rem;"></i>
                 </div>
-
-                <!-- Body -->
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="aiQuestion" class="form-label fw-semibold">Your Question</label>
-                        <textarea id="aiQuestion" v-model="aiQuestion" class="form-control rounded-3 shadow-sm" rows="4"
-                            placeholder="Type your question about dormitory..."></textarea>
-                    </div>
-                    <div v-if="aiResponse" class="alert alert-light border shadow-sm rounded-3">
-                        <h6 class="fw-bold mb-2"><i class="bi bi-cpu me-2 text-primary"></i> AI Response</h6>
-                        <p class="mb-0">{{ aiResponse }}</p>
-                    </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary rounded-pill" @click="askAIModal = false">
-                        <i class="bi bi-x-circle me-2"></i> Close
-                    </button>
-                    <button type="button" class="btn btn-primary rounded-pill shadow-sm" @click="sendToAI">
-                        <i class="bi bi-send-fill me-2"></i> Ask AI
-                    </button>
-                </div>
+                <h3 class="fw-bold text-dark mb-3">Notice: Temporarily Offline</h3>
+                <p class="text-muted mb-4">This listing is currently being reviewed or has been deactivated by the
+                    landlord. Please check back later or explore other listings.</p>
+                <a href="/" class="btn btn-outline-primary rounded-pill px-5 fw-bold">Return to Search</a>
             </div>
         </div>
     </div>
-    <Modalconfirmation ref="modal" />
 </template>
+
+<style scoped>
+.letter-spacing-1 {
+    letter-spacing: 1px;
+}
+
+.smaller {
+    font-size: 0.75rem;
+}
+
+.transition {
+    transition: all 0.2s ease-in-out;
+}
+
+.hover-shadow:hover {
+    transform: translateY(-3px);
+    border-color: #0d6efd !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    height: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.clickable-thumbnail:hover {
+    opacity: 0.8;
+    transform: scale(1.05);
+}
+
+.border-transparent {
+    border-color: transparent !important;
+}
+
+.upload-zone:hover {
+    background: #f1f5f9 !important;
+    border-color: #0d6efd !important;
+    color: #0d6efd !important;
+}
+</style>
 
 
 <script>
@@ -416,6 +466,7 @@ export default {
             },
             images: [],
             rooms: [],
+            filluptenant: [],
             lng: '',
             lat: '',
             roomsDetail: null,
@@ -429,7 +480,7 @@ export default {
             lastname: '',
             contactInfo: '',
             VisibleImagePostModal: false,
-            age: null,
+            age: 20,
             sex: '',
             email: '',
             student_picture: "",
@@ -456,6 +507,7 @@ export default {
             selectedDormAI: [],
             roomDetailsModal: false,
             selectedRoomDetails: '',
+            is_deactivated: 0,
         };
     },
     mounted() {
@@ -468,6 +520,7 @@ export default {
                 this.dormLocation();
                 this.subscribeToNotifications();
                 this.fetchStats();
+                this.fillupTenant();
 
             } else {
                 console.error("RoomDetails element not found!");
@@ -521,6 +574,7 @@ export default {
                 this.rulesAndPolicy = res.data.dorm.rules_and_policy || [];
                 this.landlordname = res.data.landlord?.firstname + ' ' + res.data.landlord?.lastname;
                 this.landlord_id = res.data.landlord?.landlordID;
+                this.is_deactivated = res.data.landlord?.is_deactivated;
                 this.totalCapacity = res.data.totalcapacity;
 
             } catch (error) {
@@ -716,7 +770,7 @@ export default {
             if (!window.google || !window.google.maps) {
                 const script = document.createElement("script");
                 script.src =
-                    "https://maps.googleapis.com/maps/api/js?key=AIzaSyBZgqadX1d4wnviOKzUMNStd0DG2X7GA6s&callback=initMap";
+                    "https://maps.googleapis.com/maps/api/js?key=AIzaSyCbVSKsv35IGFWYg9C96B5swf6UaVj9IGQ&callback=initMap";
                 script.async = true;
                 window.initMap = () => this.initMap(); // 👈 Fix here
 
@@ -816,6 +870,21 @@ export default {
             finally { 
                 this.$refs.loader.loading = false;
 
+            }
+        },
+        async fillupTenant() {
+            try {
+              
+                const res = await axios.get('/fillup/tenant', { params: { tenant_id: this.tenant_id } });
+                this.filluptenant = res.data.tenant;
+                this.firstname = this.filluptenant.firstname;
+                this.lastname = this.filluptenant.lastname;
+                this.contactInfo = this.filluptenant.phoneNumber;
+                this.email = this.filluptenant.email;
+                this.age = 20;
+                this.sex = this.filluptenant.gender;
+            } catch (error) {
+                console.error("Error fetching tenant fill-up data:", error);
             }
         }
 

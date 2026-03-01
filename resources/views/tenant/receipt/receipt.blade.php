@@ -101,7 +101,7 @@
             <span class="label">From:</span> {{ $tenant->firstname }} {{ $tenant->lastname }}
         </div>
         <div class="row">
-            <span class="label">PHP</span> {{ number_format($totalPaid, 2) }}
+            <span class="label">Monthly rent</span> PHP {{ number_format($tenant->room->price, 2) }} 
         </div>
         <div class="row">
             <span class="label">Room #</span> {{ $tenant->room->roomNumber }}
@@ -111,13 +111,12 @@
         </div>
 
         <div class="options">
-            <input type="radio" style="background: transparent" checked> For {{$tenant->source}} 
+            <input type="radio" style="background: transparent" checked> For {{$tenant->source_type}} 
             
         </div>
 
         <div class="row"><span class="label">ACCT.:</span> #{{ $tenant->approvedID }}</div>
         <div class="row"><span class="label">PAID:</span> PHP{{ number_format($totalPaid, 2) }}</div>
-        <div class="row"><span class="label">DUE:</span> PHP{{ number_format($balance, 2) }}</div>
 
 
         <div class="options">

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
+use App\Models\notificationModel; // ✅ Import the correct model
 
 
 class tenantModel extends Authenticatable
@@ -38,6 +39,12 @@ class tenantModel extends Authenticatable
         'postalCode',
         'currentAddress',
         'profilePicUrl',
+        'isPersonalized',
+        'preferred_room_price',
+        'preferred_location',
+        'preferred_amenities',
+        'preferred_rules',
+        'preferred_features',
         'is_deactivated',
     ];
     public function getAuthPassword()
@@ -51,12 +58,12 @@ class tenantModel extends Authenticatable
     ];
     public function sentNotifications()
 {
-    return $this->morphMany(Notification::class, 'sender');
+    return $this->morphMany(notificationModel::class, 'sender');
 }
 
 public function receivedNotifications()
 {
-    return $this->morphMany(Notification::class, 'receiver');
+    return $this->morphMany(notificationModel::class, 'receiver');
 }
 
 

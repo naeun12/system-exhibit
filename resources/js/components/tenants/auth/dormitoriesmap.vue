@@ -3,99 +3,164 @@
     <Toastcomponents ref="toast" />
     <NotificationList ref="toastRef" />
 
-    <div class=" mt-5 mb-2">
-        <h1 class="text-center fs-3 fw-semibold text-primary">Explore Dorm Locations in Lapu-Lapu and Mandaue</h1>
-        <p class="text-center text-muted">Find the best places to stay near your location</p>
-    </div>
+    <div class="container-fluid px-4 py-4">
+        <div class="row mb-4 animate__animated animate__fadeIn">
+            <div class="col-12 text-center">
+                <h1 class="display-6 fw-bold text-dark mb-2">Explore <span class="text-info">Dorm Locations</span></h1>
+                <p class="text-muted lead mx-auto" style="max-width: 600px;">
+                    Discover the perfect stay in Lapu-Lapu and Mandaue. Drag the marker to find options near you.
+                </p>
+            </div>
+        </div>
 
+        <div class="row mb-4 justify-content-center">
+            <div class="col-lg-8">
+                <div
+                    class="d-flex align-items-center gap-3 p-3 bg-info-subtle border border-info-secondary rounded-4 shadow-sm">
+                    <div class="bg-white rounded-circle p-2 shadow-sm d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 50px;">
+                        <img :src="logoImage" alt="Pin Logo" width="30" height="30" />
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-dark">How to use the Locator</h6>
+                        <p class="mb-0 text-muted small">
+                            Drag the <strong>DormHub Pin</strong> on the map and drop it on your current or target
+                            location. We'll automatically find the closest dormitories for you.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-
-    <!-- Right Column: Instructions -->
-    <div class="d-flex align-items-start gap-3">
-        <img :src="logoImage" alt="Pin Logo" width="50" height="50" class="rounded" />
-        <p class="mb-0">
-            <strong>Use this pin to locate your position.</strong><br>
-            Drag the pin on the left and drop it on your desired location. This helps us suggest nearby
-            dormitories more accurately.
-        </p>
-    </div>
-
-
-
-
-    <!-- Two-column layout -->
-    <div class="m-2 mt-4 mb-2">
         <div class="row g-4">
-            <!-- Left section - Map -->
-            <div class="col-md-8">
-                <div class="bg-light border rounded shadow-sm" style="height: 760px; overflow: hidden;">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg overflow-hidden rounded-4"
+                    style="height: 760px; border: 1px solid rgba(0,0,0,0.05) !important;">
                     <div id="map" style="width: 100%; height: 100%;"></div>
                 </div>
             </div>
 
-            <!-- Right section - Info -->
-            <div class="col-md-4">
-                <div class="bg-white border rounded-4 shadow p-4 d-flex flex-column" style="height: 760px;">
-                    <!-- Section Header -->
-                    <h5
-                        class="text-dark fw-bold text-center mb-4 d-flex align-items-center justify-content-center gap-2">
-                        <img :src="logoImage" alt="Pin Logo" width="50" height="50" class="rounded" />
-                        Nearby Dormitories
-                    </h5>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-lg rounded-4 h-100 d-flex flex-column"
+                    style="height: 760px !important; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px);">
 
-                    <!-- Scrollable List -->
-                    <div class="overflow-auto" style="flex-grow: 1; max-height: 640px;">
-                        <!-- No Results -->
-                        <div v-if="nearbyDorms.length === 0" class="text-center text-muted mt-5">
-                            <em>No dormitories found near this location.</em>
+                    <div class="p-4 border-bottom bg-white rounded-top-4">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-geo-fill text-info fs-4"></i>
+                            <h5 class="fw-bold mb-0 text-dark">Nearby Dormitories</h5>
+                        </div>
+                        <p class="text-muted small mb-0">{{ nearbyDorms.length }} dorms found in this radius</p>
+                    </div>
+
+                    <div class="overflow-auto p-3 custom-scrollbar" style="flex-grow: 1;">
+
+                        <div v-if="nearbyDorms.length === 0" class="text-center py-5">
+                            <div class="mb-3 opacity-25">
+                                <i class="bi bi-building-dash" style="font-size: 4rem;"></i>
+                            </div>
+                            <h6 class="text-muted fw-normal">No dormitories found nearby.</h6>
+                            <p class="small text-muted px-4">Try moving the pin to a more central area or different
+                                neighborhood.</p>
                         </div>
 
-                        <!-- Dorm Cards -->
-                        <div v-else class="d-flex flex-column align-items-center gap-3">
-                            <div v-for="dorm in nearbyDorms" :key="dorm.id" class="w-100 d-flex justify-content-center">
-                                <div class="card shadow-sm rounded-4 p-3 w-100"
-                                    style="max-width: 500px; cursor: pointer;" @click="viewDormsDetails(dorm.dormID)">
+                        <div v-else class="d-flex flex-column gap-3">
+                            <div v-for="dorm in nearbyDorms" :key="dorm.id"
+                                class="dorm-card bg-white border rounded-4 p-2 shadow-sm transition-all"
+                                @click="viewDormsDetails(dorm.dormID)">
 
-                                    <!-- Card Content: stacked vertically -->
+                                <div class="position-relative">
                                     <img :src="dorm.images?.mainImage || dorm.mainImage || '/images/default-dorm.webp'"
-                                        alt="Dorm Image" class="rounded-3 border mb-3"
-                                        style="width: 100%; height: 150px; object-fit: cover;" />
+                                        alt="Dorm Image" class="rounded-3 w-100 object-fit-cover"
+                                        style="height: 160px;" />
 
-                                    <div class="text-center mb-3">
-                                        <h6 class="fw-semibold text-primary mb-1">{{ dorm.dormName }}</h6>
-                                        <p
-                                            class="text-secondary small mb-1 d-flex align-items-center justify-content-center gap-1">
-                                            <img :src="logoImage" alt="Pin Logo" width="18" height="18"
-                                                class="rounded" />
-                                            <span>{{ dorm.address }}</span>
-                                        </p>
-                                        <p class="mb-2 text-secondary small">{{ dorm.occupancyType }}</p>
-                                        <div v-if="isPrice" class="mb-1">
-                                            <p class="mb-0 text-dark">₱{{ dorm.price ? dorm.price.toLocaleString() : '0'
-                                                }}</p>
-                                        </div>
-                                        <span class="badge bg-success bg-opacity-75">
-                                            📍 {{ parseFloat(dorm.distance_km).toFixed(2) }} km away
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <span class="badge bg-white text-dark shadow-sm rounded-pill py-2 px-3">
+                                            ₱{{ dorm.price ? dorm.price.toLocaleString() : '0' }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="p-3">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <h6 class="fw-bold text-dark text-truncate mb-0" style="max-width: 70%;">{{
+                                            dorm.dormName }}</h6>
+                                        <span class="badge bg-info-subtle text-info rounded-pill small">
+                                            {{ parseFloat(dorm.distance_km).toFixed(2) }} km
                                         </span>
                                     </div>
 
-                                    <!-- Action Button at bottom -->
-                                    <div class="d-flex justify-content-center">
-                                        <button class="btn btn-sm btn-primary rounded-pill w-75">View</button>
-                                    </div>
+                                    <p class="text-muted small mb-2 d-flex align-items-center gap-1">
+                                        <i class="bi bi-geo-alt"></i> {{ dorm.address }}
+                                    </p>
 
+                                    <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2">
+                                        <span class="text-secondary smaller fw-medium"><i
+                                                class="bi bi-people-fill me-1"></i> {{ dorm.occupancyType }}</span>
+                                        <button
+                                            class="btn btn-sm btn-info text-white rounded-pill px-3 fw-bold shadow-sm">
+                                            Details
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </div>
-</div>
-
-    </div> <!-- End Right Column -->
-  
-
+        </div>
+    </div>
 </template>
+
+<style scoped>
+/* Smooth Scrollbar for Sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #e0e0e0;
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #0dcaf0;
+}
+
+/* Card Hover Effects */
+.dorm-card {
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.dorm-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    border-color: #0dcaf0 !important;
+}
+
+.smaller {
+    font-size: 0.75rem;
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* Responsive adjustements */
+@media (max-width: 991px) {
+
+    #map,
+    .card {
+        height: 500px !important;
+    }
+}
+</style>
 <script>
 import axios from 'axios'
 import Toastcomponents from '@/components/Toastcomponents.vue';
@@ -131,7 +196,7 @@ export default {
         if (!window.google || !window.google.maps) {
             const script = document.createElement("script");
             script.src =
-                "https://maps.googleapis.com/maps/api/js?key=AIzaSyBZgqadX1d4wnviOKzUMNStd0DG2X7GA6s&callback=initMap";
+                "https://maps.googleapis.com/maps/api/js?key=AIzaSyCbVSKsv35IGFWYg9C96B5swf6UaVj9IGQ&callback=initMap";
             script.async = true;
             window.initMap = () => this.initMap(); // 👈 Fix here
 

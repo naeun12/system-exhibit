@@ -4,107 +4,192 @@
     <Loader ref="loader" />
     <NotificationList ref="toastRef" />
 
-    <div class="container py-3">
-        <h2 class="fw-bold text-center mb-4 p-2 bg-light text-dark  -2 rounded" style="border:1px solid #4edce2">
-            ✨ Book Your Room Now
-        </h2>
-        <div class="row mb-1">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label class="form-label fw-bold">
-                        <i class="bi bi-person-fill text-primary me-2"></i>Firstname:
-                    </label>
-                    <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                        {{ firstname || 'N/A' }}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                    <div class="p-4 text-center text-white"
+                        style="background: linear-gradient(135deg, #4edce2 0%, #3bbcc1 100%);">
+                        <h2 class="fw-bold mb-0">✨ Book Your Room Now</h2>
+                        <p class="mb-0 opacity-75">Please review your details before confirming your stay</p>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5 bg-white">
+
+                        <div class="d-flex align-items-center mb-4">
+                            <hr class="flex-grow-1">
+                            <span class="px-3 fw-bold text-muted small text-uppercase tracking-wider">Guest
+                                Information</span>
+                            <hr class="flex-grow-1">
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">First Name</label>
+                                <div class="info-box">
+                                    <i class="bi bi-person text-info me-2"></i>
+                                    {{ firstname || 'N/A' }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Last Name</label>
+                                <div class="info-box">
+                                    <i class="bi bi-person-vcard text-info me-2"></i>
+                                    {{ lastname || 'N/A' }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Contact Number</label>
+                                <div class="info-box">
+                                    <i class="bi bi-telephone text-info me-2"></i>
+                                    {{ contactInfo || 'N/A' }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Email Address</label>
+                                <div class="info-box text-truncate">
+                                    <i class="bi bi-envelope text-info me-2"></i>
+                                    {{ email || 'N/A' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center my-4 pt-2">
+                            <hr class="flex-grow-1">
+                            <span class="px-3 fw-bold text-muted small text-uppercase tracking-wider">Room
+                                Summary</span>
+                            <hr class="flex-grow-1">
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="room-detail-card d-flex align-items-center p-3 rounded-3 border">
+                                    <div class="icon-circle bg-info bg-opacity-10 text-info me-3">
+                                        <i class="bi bi-house-door fs-4"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold text-dark">Room #{{ roomsDetail?.roomNumber || 'N/A' }}
+                                        </div>
+                                        <div class="text-muted small">{{ roomsDetail?.roomType || 'Standard Room' }}
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-success fs-5">₱{{
+                                            Number(roomsDetail?.price).toLocaleString() }}</div>
+                                        <div class="text-muted small">Per Month</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4 g-3">
+                            <div class="col-md-6">
+                                <label for="move_in_date" class="form-label fw-bold text-dark">
+                                    <i class="bi bi-calendar2-check me-2 text-primary"></i>Move-in Date
+                                </label>
+                                <input type="date" class="form-control custom-input" v-model="moveInDate"
+                                    @change="setMoveOutDate" id="move_in_date" :min="today" />
+                                <div v-if="errors.moveInDate" class="text-danger x-small mt-1">
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ errors.moveInDate[0] }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="move_out_date" class="form-label fw-bold text-dark">
+                                    <i class="bi bi-calendar2-x me-2 text-primary"></i>Move-out Date
+                                </label>
+                                <input type="date" class="form-control custom-input bg-light" v-model="moveOutDate"
+                                    id="move_out_date" disabled />
+                                <small class="text-muted d-block mt-1">Calculated based on lease terms.</small>
+                            </div>
+                        </div>
+
+                        <div class="mt-5">
+                            <button type="submit" class="btn btn-booking w-100 py-3 rounded-pill" @click="bookRoom">
+                                <span>Complete My Booking</span>
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                            <p class="text-center text-muted x-small mt-3">
+                                <i class="bi bi-shield-check me-1"></i> Your booking request will be reviewed by the
+                                administrator.
+                            </p>
+                        </div>
+
                     </div>
                 </div>
             </div>
-
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label class="form-label fw-bold">
-                        <i class="bi bi-person-badge-fill text-primary me-2"></i>Lastname:
-                    </label>
-                    <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                        {{ lastname || 'N/A' }}
-                    </div>
-                </div>
-            </div>
-
         </div>
-        <div class="mb-3">
-            <label class="form-label fw-bold">
-                <i class="bi bi-telephone-fill text-primary me-2"></i>Contact Number:
-            </label>
-            <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                {{ contactInfo || 'N/A' }}
-            </div>
-        </div>
-
-        <!-- Contact Email -->
-        <div class="mb-3">
-            <label class="form-label fw-bold">
-                <i class="bi bi-envelope-fill text-primary me-2"></i>Contact Email:
-            </label>
-            <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                {{ email || 'N/A' }}
-            </div>
-        </div>
-        <div class="mb-3">
-            <label class="form-label fw-bold">
-                <i class="bi bi-hash text-primary me-2"></i>Room Number:
-            </label>
-            <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                {{ roomsDetail?.roomNumber || 'N/A' }}
-            </div>
-        </div>
-        <div class="mb-4">
-            <label class="form-label fw-bold">
-                <i class="bi bi-door-open-fill text-primary me-2"></i>Room Type:
-            </label>
-            <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                {{ roomsDetail?.roomType || 'N/A' }}
-            </div>
-        </div>
-        <div class="mb-3">
-            <label class="form-label fw-bold">
-                <i class="bi bi-cash-coin text-primary me-2"></i>Monthly Rate:
-            </label>
-            <div class="p-2  rounded bg-light text-break" style="border:1px solid #4edce2">
-                ₱{{ Number(roomsDetail?.price).toLocaleString() || '0.00' }}
-            </div>
-        </div>
-        <div class="d-flex gap-3">
-            <!-- Move In -->
-            <div class="mb-3 flex-fill">
-                <label for="move_in_date" class="form-label fw-semibold">
-                    <i class="bi bi-calendar-event me-2 text-primary"></i>Move-in Date
-                </label>
-                <input type="date" style="border:1px solid #4edce2" class="form-control shadow-sm" v-model="moveInDate"
-                    @change="setMoveOutDate" id="move_in_date" :min="today" />
-                <span v-if="errors.moveInDate" style="border:1px solid #4edce2"
-                    class="error text-danger small mt-1 d-block">
-                    <i class="bi bi-exclamation-circle-fill me-1"></i>{{ errors.moveInDate[0] }}
-                </span>
-            </div>
-            <div class="mb-3 flex-fill">
-                <label for="move_out_date" class="form-label fw-semibold">
-                    <i class="bi bi-calendar-check me-2 text-primary"></i>Move-out Date
-                </label>
-                <input type="date" class="form-control shadow-sm" v-model="moveOutDate" id="move_out_date" disabled />
-                <span v-if="errors.moveOutDate" class="error text-danger small mt-1 d-block">
-                    <i class="bi bi-exclamation-circle-fill me-1"></i>{{ errors.moveOutDate[0] }}
-                </span>
-            </div>
-        </div>
-        <!-- Submit Button -->
-        <button type="submit" class="btn btn-success  w-100 py-2 fw-semibold shadow-sm" @click="bookRoom">
-            <i class="bi bi-calendar-check-fill me-2"></i>Make a Booking
-        </button>
-
     </div>
-
 </template>
+
+<style scoped>
+/* Custom Refined Styles */
+.info-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    color: #333;
+    font-weight: 500;
+}
+
+.custom-input {
+    border: 2px solid #e9ecef;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.custom-input:focus {
+    border-color: #4edce2;
+    box-shadow: 0 0 0 0.25rem rgba(78, 220, 226, 0.15);
+}
+
+.room-detail-card {
+    background-color: #fcfdfe;
+    transition: transform 0.2s ease;
+}
+
+.icon-circle {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.btn-booking {
+    background: #28a745;
+    color: white;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-booking:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.tracking-wider {
+    letter-spacing: 0.05em;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+@media (max-width: 576px) {
+    .btn-booking {
+        font-size: 0.9rem;
+    }
+}
+</style>
 
 <script>
 import axios from 'axios'

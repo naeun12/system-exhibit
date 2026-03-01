@@ -71,10 +71,14 @@ $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today()
 public function getTotalTenants(Request $request, $landlord_id)
 {
     $dateParam = $request->query('date');
+    $dormID = $request->query('dorm_id'); // optional dorm filter
     $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
 
-    $totalTenants = approvetenantsModel::whereHas('room', function ($query) use ($landlord_id) {
+    $totalTenants = approvetenantsModel::whereHas('room', function ($query) use ($landlord_id, $dormID) {
         $query->where('fklandlordID', $landlord_id);
+        if ($dormID) {
+            $query->where('fkdormID', $dormID);
+        }
     })
     ->where('status','<>','moved_out')
     ->where('status','<>','pending')
@@ -89,6 +93,7 @@ public function getTotalTenants(Request $request, $landlord_id)
 public function availableBeds(Request $request, $landlord_id)
 {
     $dateParam = $request->query('date');
+    $dormID = $request->query('dorm_id'); // optional dorm filter
     $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
     
     // If you want to filter by month instead of specific date
@@ -99,9 +104,16 @@ public function availableBeds(Request $request, $landlord_id)
     $roomsQuery = roomModel::where('fklandlordID', $landlord_id)
         ->where('availability', 'Available');
 
+    if ($dormID) {
+        $roomsQuery->where('fkdormID', $dormID);
+    }
+
     // Booked rooms during that month (overlapping with the month at all)
-    $bookedRoomIds = approvetenantsModel::whereHas('room', function ($query) use ($landlord_id) {
+    $bookedRoomIds = approvetenantsModel::whereHas('room', function ($query) use ($landlord_id, $dormID) {
         $query->where('fklandlordID', $landlord_id);
+        if ($dormID) {
+            $query->where('fkdormID', $dormID);
+        }
     })
     ->where(function($query) use ($startOfMonth, $endOfMonth) {
         $query->where(function($q) use ($startOfMonth, $endOfMonth) {
@@ -132,14 +144,17 @@ public function availableBeds(Request $request, $landlord_id)
 }
 
 
-
 public function getReservationList(Request $request, $landlord_id)
 {
     $dateParam = $request->query('date');
+    $dormID = $request->query('dorm_id'); // optional dorm filter
 $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
     $reservations = reservationModel::with(['room']) // eager load room data
-        ->whereHas('room', function ($query) use ($landlord_id) {
+        ->whereHas('room', function ($query) use ($landlord_id, $dormID) {
             $query->where('fklandlordID', $landlord_id);
+            if ($dormID) {
+                $query->where('fkdormID', $dormID);
+            }
         })
         ->whereDate('created_at', '<=', $date)
         ->orderBy('created_at', 'desc') // optional: show latest first
@@ -153,11 +168,15 @@ $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today()
 public function getBookingList(Request $request, $landlord_id)
 {
     $dateParam = $request->query('date');
+    $dormID = $request->query('dorm_id'); // optional dorm filter
     $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
 
     $bookings = bookingModel::with('room') // eager load room info
-        ->whereHas('room', function ($query) use ($landlord_id) {
+        ->whereHas('room', function ($query) use ($landlord_id, $dormID) {
             $query->where('fklandlordID', $landlord_id);
+            if ($dormID) {
+                $query->where('fkdormID', $dormID);
+            }
         })
         ->orderBy('created_at', 'desc')
         ->get();
@@ -167,146 +186,133 @@ public function getBookingList(Request $request, $landlord_id)
         'bookings' => $bookings
     ]);
 }
-
-public function getDormProfits(Request $request, $landlord_id)
+public function getDormID($landlord_id)
 {
-    $dateParam = $request->query('date');
-    $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
-
-    $dormProfits = dormModel::with(['rooms' => function ($query) use ($date) {
-        $query->where('availability', 'Occupied')
-              ->whereDate('created_at', '<=', $date);
-    }])
-    ->where('fklandlordID', $landlord_id)
-    ->get()
-    ->map(function ($dorm) {
-        $totalProfit = $dorm->rooms->sum('price');
-        return [
-            'dormName' => $dorm->dormName,
-            'profit' => $totalProfit,
-        ];
-    });
-
-    $dormProfitsCollection = collect($dormProfits);
-    $total = $dormProfitsCollection->sum('profit');
-
+    $dorms = dormModel::where('fklandlordID', $landlord_id)
+                      ->get(['dormID', 'dormName']);
     return response()->json([
         'status' => 'success',
-        'total_profit' => $total,
-        'data' => $dormProfits
+        'dorms' => $dorms
     ]);
 }
-public function getallprofits(Request $request, $landlord_id)
+
+public function getRoomProfits(Request $request, $landlord_id)
 {
     $dateParam = $request->query('date');
+    $dormID = $request->query('dorm_id'); // optional dorm filter
     $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
 
-    // --- 1. Approved tenants payments ---
-    $approved = \App\Models\tenant\approvepaymentModel::with(['approvedTenant.room.dorm'])
-        ->whereHas('approvedTenant.room.dorm', fn($q) => $q->where('fklandlordID', $landlord_id))
-        ->whereDate('created_at', '<=', $date)
-        ->get()
-        ->groupBy(fn($p) => optional(optional(optional($p->approvedTenant)->room)->dorm)->dormName ?? 'Unknown Dorm')
-        ->map(fn($g) => [
-            'dormName' => optional(optional(optional($g->first()?->approvedTenant)->room)->dorm)->dormName ?? 'Unknown Dorm',
-            'totalProfit' => collect($g)->sum(fn($x) => (float) $x->amount) // ✅ wrap in collect()
-        ]);
+    $query = roomModel::where('fklandlordID', $landlord_id)
+        ->whereDate('created_at', '<=', $date);
 
-    // --- 2. Reservation payments ---
-    $reservations = \App\Models\tenant\reservationpaymentModel::with(['reservation.room.dorm'])
-        ->whereHas('reservation.room.dorm', fn($q) => $q->where('fklandlordID', $landlord_id))
-        ->whereDate('created_at', '<=', $date)
-        ->get()
-        ->groupBy(fn($p) => optional(optional(optional($p->reservation)->room)->dorm)->dormName ?? 'Unknown Dorm')
-        ->map(fn($g) => [
-            'dormName' => optional(optional(optional($g->first()?->reservation)->room)->dorm)->dormName ?? 'Unknown Dorm',
-            'totalProfit' => collect($g)->sum(fn($x) => (float) $x->amount) // ✅ wrap in collect()
-        ]);
+    if ($dormID) {
+        $query->where('fkdormID', $dormID);
+    }
+    $rooms = $query->get();
+    // Group by roomNumber to avoid duplicates and sum their price
+    $roomsData = $rooms->groupBy('roomNumber')->map(function ($groupedRooms, $roomNumber) {
+    $totalPrice = $groupedRooms->where('availability', 'Occupied')->sum('price');
 
-    // --- 3. Booking payments ---
-    $bookings = \App\Models\tenant\bookingpaymentModel::with(['booking.room.dorm'])
-        ->whereHas('booking.room.dorm', fn($q) => $q->where('fklandlordID', $landlord_id))
-        ->whereDate('created_at', '<=', $date)
-        ->get()
-        ->groupBy(fn($p) => optional(optional(optional($p->booking)->room)->dorm)->dormName ?? 'Unknown Dorm')
-        ->map(fn($g) => [
-            'dormName' => optional(optional(optional($g->first()?->booking)->room)->dorm)->dormName ?? 'Unknown Dorm',
-            'totalProfit' => collect($g)->sum(fn($x) => (float) $x->amount) // ✅ wrap in collect()
-        ]);
+        return [
+            'roomNumber' => $roomNumber,
+            'profit' => $totalPrice,
+            'availability' => $groupedRooms->first()->availability,
+            'dormName' => $groupedRooms->first()->dorm->dormName ?? 'N/A',
+            'created_at' => $groupedRooms->first()->created_at,
+        ];
+    })->sortByDesc('profit')->values();
 
-    // --- Merge all results ---
-    $profits = collect()
-        ->merge($approved)
-        ->merge($reservations)
-        ->merge($bookings)
-        ->groupBy('dormName')
-        ->map(fn($groups, $dormName) => [
-            'dormName' => $dormName,
-            'totalProfit' => collect($groups)->sum('totalProfit') // ✅ wrap in collect()
-        ])
-        ->values()
-        ->toArray();
-
-    $totalProfit = collect($profits)->sum('totalProfit');
+    $totalProfit = $roomsData->sum('profit');
 
     return response()->json([
         'status' => 'success',
         'total_profit' => $totalProfit,
-        'data' => $profits
+        'data' => $roomsData
     ]);
 }
-public function generateFullReport($landlordID,Request $request)
+public function getGenderDistribution(Request $request, $landlord_id)
 {
-        $selectedDate = $request->query('date'); // gets ?date=YYYY-MM-DD
+    $dateParam = $request->query('date');
+    $dormID = $request->query('dorm_id'); // optional dorm filter
+    $date = $dateParam ? \Carbon\Carbon::parse($dateParam) : \Carbon\Carbon::today();
 
-    // Fetch reservations with related dorm info and payment
+    // Get all approved tenants under landlord (and optionally filter by dorm)
+    $tenants = \App\Models\tenant\approvetenantsModel::with('room')
+        ->whereHas('room', function ($q) use ($landlord_id, $dormID) {
+            $q->where('fklandlordID', $landlord_id);
+            if ($dormID) {
+                $q->where('fkdormID', $dormID);
+            }
+        })
+        ->whereDate('moveInDate', '<=', $date)
+        ->get();
+
+    // Group by gender
+    $genderCounts = $tenants->groupBy('gender')
+        ->map(fn($g, $gender) => [
+            'gender' => $gender,
+            'count' => $g->count()
+        ])
+        ->values()
+        ->toArray();
+
+    $total = $tenants->count();
+
+    return response()->json([
+        'status' => 'success',
+        'total' => $total,
+        'data' => $genderCounts
+    ]);
+}
+
+
+public function generateFullReport($landlordID, Request $request)
+{
+    $selectedDate = $request->query('date');
+
     $reservations = reservationModel::with(['room.dorm','payment'])
         ->where('status', 'approved')
-        ->whereHas('room', fn($query) => $query->where('fklandlordID', $landlordID))
-        ->whereHas('payment')
+        ->whereHas('room', fn($q) => $q->where('fklandlordID', $landlordID))
         ->when($selectedDate, fn($q) => $q->whereDate('created_at', '<=', $selectedDate))
         ->get();
 
-    // Add total amount per reservation
-    $reservations->each(function($r) {
-        $r->total_amount = $r->payment->sum('amount');
-    });
-
-    // Fetch bookings with related dorm info and payment
     $bookings = bookingModel::with(['room.dorm','payment'])
         ->where('status', 'approved')
-        ->whereHas('room', fn($query) => $query->where('fklandlordID', $landlordID))
-        ->whereHas('payment')
+        ->whereHas('room', fn($q) => $q->where('fklandlordID', $landlordID))
         ->when($selectedDate, fn($q) => $q->whereDate('created_at', '<=', $selectedDate))
-
         ->get();
 
-    // Add total amount per booking
-    $bookings->each(function($b) {
-        $b->total_amount = $b->payment->sum('amount');
-    });
+    // Calculate total_amount per reservation/booking
+    $bookings->each(fn($b) => $b->total_amount = $b->payment->sum('amount'));
+    $reservations->each(function($r) {
+    // Get only the latest approved payment
+    $latestPayment = $r->payment()
+        ->orderByDesc('created_at')
+        ->first();
 
-    // Calculate total income from reservations + bookings
-    $totalIncome = $reservations->sum('total_amount') + $bookings->sum('total_amount');
+    $r->total_amount = $latestPayment->amount ?? 0; // fallback to 0 if none
+});
+
+    // Calculate combined income without double-counting payments
+    $allPayments = $reservations->flatMap(fn($r) => $r->payment)
+                    ->merge($bookings->flatMap(fn($b) => $b->payment))
+                    ->unique('id');
+
+    $totalIncome = $allPayments->sum('amount');
+
     $logoPath = public_path('images/Logo/logo.png');
 
-    // Prepare report data array
     $reportData = [
         'reservations' => $reservations,
         'bookings'     => $bookings,
         'totalIncome'  => $totalIncome,
         'landlordID'   => $landlordID,
-'reportDate' => Carbon::now('Asia/Manila')->format('F d, Y h:i A'),
+        'reportDate'   => Carbon::now('Asia/Manila')->format('F d, Y h:i A'),
         'logoPath'     => $logoPath,
     ];
 
-    // Generate and stream PDF
     $pdf = PDF::loadView('landlord.reports.full-report', $reportData);
     return $pdf->stream("landlord-full-report-{$landlordID}.pdf");
 }
-
-
-
-
 
 }

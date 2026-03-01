@@ -67,10 +67,7 @@
 <body>
     <!-- Email Container -->
     <div class="email-container">
-        <!-- Header Section -->
         <div class="header">
-            <!-- Replace with your logo URL -->
-            {{-- <img src="https://your-domain.com/images/Logo/logo.png" alt="DormHub Logo"> --}}
             <h1 style="font-size: 24px; margin: 0;">Welcome to DormHub!</h1>
         </div>
 
@@ -87,7 +84,7 @@
             <p>&copy; 2025 DormHub. All rights reserved.</p>
             <p>
                 If you have any questions, feel free to contact us at
-                <a href="mailto:support@dormhub.com">support@dormhub.com</a>.
+                <a href="mailto:niiinaeun@gmail.com">niiinaeun@gmail.com</a>.
             </p>
         </div>
     </div>

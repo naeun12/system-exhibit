@@ -46,6 +46,19 @@ class paymentlandlordController extends Controller
         'unread_count' => $unreadCount,
     ]); 
 }
+public function getLandlordData(Request $request,$landlord_id)
+{
+
+    $landlord = landlordModel::find($landlord_id);
+
+    if (!$landlord) {
+        return response()->json(['error' => 'Landlord not found'], 404);
+    }
+
+    return response()->json(['landlord' => $landlord]);
+}
+
+
 public function verifyPaymentLandlord(Request $request)
 {
     $landlord_id = $request->route('landlord_id');

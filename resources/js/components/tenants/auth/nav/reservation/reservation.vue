@@ -3,286 +3,340 @@
     <Toastcomponents ref="toast" />
     <NotificationList ref="toastRef" />
 
-    <div class="container-fluid py-4">
-        <div class="container-fluid mt-3">
-            <h2
-                class="mb-4 text-primary fw-semibold text-center d-flex justify-content-center align-items-center gap-2">
-                <i class="bi bi-calendar-check-fill fs-2 text-primary"></i>
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark d-flex justify-content-center align-items-center gap-3">
+                <div class="icon-circle-sm bg-primary-soft">
+                    <i class="bi bi-calendar-check text-primary"></i>
+                </div>
                 My Reservations
             </h2>
+            <p class="text-muted">Manage your pending and confirmed room applications</p>
         </div>
+
         <div v-if="visibleReservation.length === 0"
-            class="text-center p-5 bg-light rounded-4 shadow-lg position-relative overflow-hidden">
-         
-
-            <h4 class="text-muted fw-bold mb-3">No Reservation found</h4>
-            <p class="text-muted fs-6 mb-4">You haven't made any Reservation yet. Explore dormitories and find your perfect
-                room!</p>
+            class="text-center p-5 bg-white rounded-5 shadow-sm border border-dashed">
+            <div class="mb-4">
+                <i class="bi bi-search text-muted display-1"></i>
+            </div>
+            <h4 class="fw-bold">No Reservations Found</h4>
+            <p class="text-muted mb-4">You haven't made any reservations yet. Explore our dormitories to find your
+                perfect home!</p>
+            <button class="btn btn-primary rounded-pill px-4">Browse Dormitories</button>
         </div>
-        <div class="card mb-3 shadow-sm border-0 rounded-4" v-for="(reservation, index) in visibleReservation"
-            :key="index" style="transition: transform 0.2s ease-in-out;">
-            <div class="row g-0" style="border:1px solid #4edce2;">
-                <!-- Image Column -->
-                <div class="col-md-2 d-flex align-items-center justify-content-center  rounded-start-4">
-                    <img :src="reservation.pictureID" alt="Dorm Image" class="img-fluid rounded-start-4"
-                        style="height: 100px; object-fit:  cover; width: 100%; border-right:1px solid #4edce2;" />
-                </div>
-                <div class="col-md-9 p-3  rounded-end-4">
-                    <div class="row">
-                        <div class="col-md-4 mb-2">
-                            <p class="mb-1 fw-semibold text-dark">
-                                <i class="bi bi-person-fill"></i> Fullname:
-                                <span class="text-muted">{{ reservation.firstname }} {{ reservation.lastname }}</span>
-                            </p>
-                            <p class="mb-1 fw-semibold text-dark">
-                                <i class="bi bi-calendar2-week-fill"></i> Age:
-                                <span class="text-muted">{{ reservation.age }}</span>
-                            </p>
-                            <p class="mb-0 fw-semibold text-dark">
-                                <i class="bi bi-gender-ambiguous"></i> Gender:
-                                <span class="text-muted">{{ reservation.gender }}</span>
-                            </p>
-                        </div>
 
-                        <div class="col-md-4 mb-2">
-                            <p class="mb-1 fw-semibold text-dark">
-                                🏠 Dormitory:
-                                <span class="text-muted">{{ reservation.room?.dorm.dormName }}</span>
-                            </p>
-                            <p class="mb-0 fw-semibold text-dark">
-                                📍 Location:
-                                <span class="text-muted">{{ reservation.room?.dorm.address }}</span>
-                            </p>
-                        </div>
-
-                        <div class="col-md-4 mb-2">
-                            <p class="mb-1 fw-semibold text-dark">
-                                🛏 Room:
-                                <span class="text-muted">{{ reservation.room?.roomNumber }}</span>
-                            </p>
-                            <p class="mb-0 fw-semibold text-dark mb-1">
-                                📅 Request Date:
-                                <span class="text-muted">{{ formatDate(reservation.created_at) }}</span>
-                            </p>
-
-
-                            <p class="mb-0 fw-semibold text-dark d-flex align-items-center">
-                                <i class="bi bi-info-circle-fill me-1 text-primary"></i>
-                                Reservation Status
-                                <StatusBadge :status="reservation.status" />
-                            </p>
+        <div class="reservation-list" v-else>
+            <div v-for="(reservation, index) in visibleReservation" :key="index"
+                class="card mb-4 border-0 shadow-sm overflow-hidden reservation-card">
+                <div class="row g-0">
+                    <div class="col-md-3 position-relative">
+                        <img :src="reservation.pictureID" alt="Dorm" class="h-100 w-100 object-fit-cover"
+                            style="min-height: 180px;" />
+                        <div class="card-img-overlay-custom">
+                            <StatusBadge :status="reservation.status" />
                         </div>
                     </div>
-                </div>
-                <div class="col-md-1 d-flex align-items-center justify-content-center bg-white rounded-end">
-                    <button @click="showReservationModal(reservation)"
-                        class="custom-btn  btn-sm rounded-3 w-100 m-2 p-1 fw-semibold d-flex align-items-center justify-content-center gap-1">
-                        <i class="bi bi-eye"></i> View
-                    </button>
 
+                    <div class="col-md-7 p-4">
+                        <div class="row h-100 align-items-center">
+                            <div class="col-sm-6">
+                                <h5 class="fw-bold mb-1">{{ reservation.room?.dorm.dormName }}</h5>
+                                <p class="text-muted small mb-3"><i class="bi bi-geo-alt me-1"></i> {{
+                                    reservation.room?.dorm.address }}</p>
 
+                                <div class="d-flex gap-3 mt-2">
+                                    <div class="meta-item">
+                                        <small class="d-block text-muted text-uppercase fw-bold"
+                                            style="font-size: 0.65rem;">Room</small>
+                                        <span class="fw-semibold">#{{ reservation.room?.roomNumber }}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <small class="d-block text-muted text-uppercase fw-bold"
+                                            style="font-size: 0.65rem;">Rate</small>
+                                        <span class="text-primary fw-bold">₱{{ reservation.room?.price }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 border-start-md">
+                                <div class="ps-md-3">
+                                    <p class="mb-1 fw-medium"><i class="bi bi-person me-2"></i>{{ reservation.firstname
+                                        }} {{ reservation.lastname }}</p>
+                                    <p class="mb-0 text-muted small"><i class="bi bi-clock me-2"></i>Requested: {{
+                                        formatDate(reservation.created_at) }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-center justify-content-center bg-light-soft border-start">
+                        <button @click="showReservationModal(reservation)"
+                            class="btn btn-white shadow-sm rounded-pill px-4 hover-up">
+                            <i class="bi bi-eye me-2"></i>Details
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="text-center mt-3" v-if="reservations.length > 3">
-            <button class="custom-btn" @click="toggleView">
+
+        <div class="text-center mt-4" v-if="reservations.length > 3">
+            <button class="btn btn-outline-primary rounded-pill px-5 fw-bold" @click="toggleView">
                 {{ showAll ? 'Show Less' : 'See More' }}
             </button>
         </div>
     </div>
-    <div v-if="showModal" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5); ">
+
+    <div v-if="showModal" class="modal fade show d-block" tabindex="-1"
+        style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);">
         <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content rounded-4" style="border:2px solid #4edce2;">
-                <div class="modal-header">
-                    <h5 class="modal-title">Reservation Details</h5>
-                    <button type="button" class="btn-close" @click="showModal = false"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="container-fluid">
-                        <div class="row">
-                            <!-- Left Column -->
-                            <div class="col-md-4  text-black p-3 rounded-start" style="background-color: #4edce2;">
-                                <img :src="reservationDetails.pictureID" class="img-fluid rounded mb-3"
-                                    alt="ERD Image" />
-
-                                <p><strong>📌 Reservation Status: </strong>
-                                    <StatusBadge :status="reservationDetails.status" />
-
-                                </p>
-
-
-
-                                <p><strong>👤 Name:</strong> {{ reservationDetails.firstname }} {{
-                                    reservationDetails.lastname }}</p>
-                                <p><strong>🎂 Age:</strong> {{ reservationDetails.age }}</p>
-                                <p><strong>🚻 Gender:</strong> {{ reservationDetails.gender }}</p>
-                                <p><strong>📞 Contact No#:</strong> {{ reservationDetails.contactNumber }}</p>
-                                <p><strong>📧 Email:</strong> {{ reservationDetails.contactEmail }}</p>
-
-                                <div class="d-flex justify-content-center align-items-center"
-                                    v-if="reservationDetails.status === 'confirmed' || reservationDetails.status === 'pending'">
-                                    <button @click="cancelReservation(reservationDetails.reservationID)"
-                                        class="btn btn-danger ">
-                                        Cancel Reservation
-                                    </button>
-                                </div>
-
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-body p-0">
+                    <div class="row g-0">
+                        <div class="col-lg-4 bg-light p-4 border-end">
+                            <div class="d-flex justify-content-between mb-4 d-lg-none">
+                                <h5 class="fw-bold">Details</h5>
+                                <button type="button" class="btn-close" @click="showModal = false"></button>
                             </div>
 
-                            <!-- Right Column -->
-                            <div class="col-md-8 p-3">
-                                <img :src="reservationDetails.room?.roomImages" class="img-fluid rounded mb-3 w-100"
-                                    alt="ERD Image" />
+                            <div class="text-center mb-4">
+                                <img :src="reservationDetails.pictureID"
+                                    class="rounded-4 shadow-sm mb-3 object-fit-cover"
+                                    style="width: 150px; height: 150px; border: 4px solid #fff;" />
+                                <h5 class="fw-bold mb-0">{{ reservationDetails.firstname }} {{
+                                    reservationDetails.lastname }}</h5>
+                                <StatusBadge :status="reservationDetails.status" class="mt-2" />
+                            </div>
 
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p style="border: 1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>🏘️ Dormitory Name:</strong>
-                                            {{ reservationDetails.room?.dorm.dormName }}
-                                        </p>
-
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>🛏️ Occupancy Type:</strong> {{
-                                            reservationDetails.room?.genderPreference
-                                            }}
-                                        </p>
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>🔢 Room No#:</strong> {{
-                                            reservationDetails.room?.roomNumber
-                                            }}
-                                        </p>
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>🛋️ Area Sqm:</strong> {{
-                                            reservationDetails.room?.areaSqm
-                                            }}
-                                        </p>
-
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>📍 Address:</strong> {{
-                                            reservationDetails.room?.dorm.address
-                                            }}
-                                        </p>
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>💵 Monthly Rate:</strong> ₱{{
-                                            reservationDetails.room?.price
-                                            }}
-                                        </p>
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>🛋️ Room Type:</strong> {{
-                                            reservationDetails.room?.roomType
-                                            }}
-                                        </p>
-                                        <p style="border:1px solid #4edce2; padding: 8px; border-radius: 6px;">
-                                            <strong>🛋️ Tenant Date remaining:</strong> {{ tenantDateRemaining }}
-                                        </p>
-
-
-
-                                    </div>
+                            <div class="info-stack">
+                                <div class="info-row">
+                                    <span class="label">Contact</span>
+                                    <span class="value">{{ reservationDetails.contactNumber }}</span>
                                 </div>
+                                <div class="info-row">
+                                    <span class="label">Email</span>
+                                    <span class="value text-truncate">{{ reservationDetails.contactEmail }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">Gender/Age</span>
+                                    <span class="value">{{ reservationDetails.gender }}, {{ reservationDetails.age
+                                        }}</span>
+                                </div>
+                            </div>
 
-                                <ReservationStatusAlert :status="reservationDetails.status" role="tenant"
-                                    class="mt-4" />
-
+                            <div v-if="['confirmed', 'pending'].includes(reservationDetails.status)" class="mt-5">
+                                <button @click="cancelReservation(reservationDetails.reservationID)"
+                                    class="btn btn-soft-danger w-100 rounded-pill">
+                                    Cancel Application
+                                </button>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-12 mt-3">
-                        <div v-if="reservationDetails.status === 'confirmed'">
-                            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
 
-                                <!-- Card Header -->
-                                <div class="card-header bg-primary text-white fw-bold text-center py-3">
-                                    <i class="bi bi-wallet2 me-2"></i> Payment Details
+                        <div class="col-lg-8 p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <div>
+                                    <h4 class="fw-bold mb-1">{{ reservationDetails.room?.dorm.dormName }}</h4>
+                                    <p class="text-muted"><i class="bi bi-geo-alt"></i> {{
+                                        reservationDetails.room?.dorm.address }}</p>
                                 </div>
+                                <button type="button" class="btn-close d-none d-lg-block"
+                                    @click="showModal = false"></button>
+                            </div>
 
-                                <div class="card-body p-4">
+                            <div class="row g-3 mb-4">
+                                <div class="col-6 col-md-3">
+                                    <div class="p-3 border rounded-3 text-center">
+                                        <small class="text-muted d-block">Room No.</small>
+                                        <span class="fw-bold">#{{ reservationDetails.room?.roomNumber }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-3 border rounded-3 text-center">
+                                        <small class="text-muted d-block">Type</small>
+                                        <span class="fw-bold">{{ reservationDetails.room?.roomType }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-3 border rounded-3 text-center">
+                                        <small class="text-muted d-block">Price</small>
+                                        <span class="fw-bold text-primary">₱{{ reservationDetails.room?.price }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-3 border rounded-3 text-center">
+                                        <small class="text-muted d-block">Area</small>
+                                        <span class="fw-bold">{{ reservationDetails.room?.areaSqm }} sqm</span>
+                                    </div>
+                                </div>
+                            </div>
 
-                                    <!-- Move In Date -->
-                                    <div class="mb-4">
-                                        <label for="moveInDate" class="form-label fw-semibold text-dark">
-                                            <i class="bi bi-calendar2-check-fill text-primary me-2"></i> Move In Date
-                                        </label>
-                                        <input type="date" class="form-control form-control-lg shadow-sm rounded-3"
-                                            id="moveInDate" v-model="moveInDate" :min="moveInDate" />
+                            <div v-if="reservationDetails.status === 'confirmed'"
+                                class="bg-primary-soft rounded-4 p-4 mt-4">
+                                <h5 class="fw-bold mb-4 text-primary"><i class="bi bi-wallet2 me-2"></i>Complete your
+                                    Payment</h5>
 
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-uppercase">1. Set Move-in
+                                            Date</label>
+                                        <input type="date" class="form-control border-0 shadow-sm rounded-3 p-3"
+                                            v-model="moveInDate" :min="moveInDate" />
+
+                                        <div class="mt-4 p-3 bg-white rounded-3 border">
+                                            <small class="text-muted d-block mb-1 text-uppercase fw-bold"
+                                                style="font-size: 0.7rem;">GCash Number (Receiver)</small>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h5 class="m-0 fw-bold text-dark">{{
+                                                    reservationDetails.room?.dorm.gcashNumber }}</h5>
+                                                <i class="bi bi-qr-code text-primary fs-4"></i>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <!-- Gcash Number -->
-                                    <div class="mb-4">
-                                        <label for="paymentType" class="form-label fw-semibold text-dark">
-                                            <i class="bi bi-credit-card-2-front-fill text-primary me-2"></i> Landlord
-                                            GCash Number
-                                        </label>
-                                        <div class="mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-uppercase">2. Upload Proof</label>
+                                        <div class="upload-area border-dashed" @click="triggerPaymentImage">
+                                            <input ref="PaymentPicturesInput" type="file" class="d-none"
+                                                @change="handlePaymentPicture" />
 
-
-                                            <div class="p-3 border rounded-3 shadow-sm bg-light fw-semibold text-dark">
-                                                {{ reservationDetails.room?.dorm.gcashNumber }}
+                                            <div v-if="!PaymentPicturePreview" class="text-center py-3">
+                                                <i class="bi bi-cloud-arrow-up display-6 text-primary"></i>
+                                                <p class="small text-muted mt-2">Click to upload screenshot</p>
                                             </div>
-
-                                            <div class="form-text text-muted mt-1">
-                                                <i class="bi bi-info-circle me-2"></i> Use this number when sending your
-                                                payment
+                                            <div v-else class="position-relative">
+                                                <img :src="PaymentPicturePreview" class="img-fluid rounded-3"
+                                                    style="max-height: 120px;" />
+                                                <button @click.stop="removePaymentPicture"
+                                                    class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-1">
+                                                    <i class="bi bi-x"></i>
+                                                </button>
                                             </div>
                                         </div>
 
+                                        <button class="btn btn-primary w-100 py-3 mt-3 rounded-3 shadow fw-bold"
+                                            @click="submitPayment(reservationDetails)">
+                                            Submit Payment
+                                        </button>
                                     </div>
-
-                                    <!-- Upload Proof -->
-                                    <div class="border border-secondary rounded-4 p-4 mb-4 text-center upload-box"
-                                        v-if="isPaymentImage" @click="triggerPaymentImage" style="cursor: pointer;">
-                                        <input ref="PaymentPicturesInput" class="d-none" type="file" accept="image/*"
-                                            @change="handlePaymentPicture" />
-                                        <div class="d-flex flex-column align-items-center">
-                                            <img :src="paymentIcon" alt="Payment Icon"
-                                                style="max-width: 60px; height: auto;" class="mb-3" />
-                                            <h6 class="fw-bold text-secondary">Upload Payment Proof</h6>
-                                            <small class="text-muted">Click to browse and select an image file</small>
-                                        </div>
-                                    </div>
-
-                                    <!-- Preview -->
-                                    <div v-if="PaymentPicturePreview" class="text-center mb-2">
-                                        <img :src="PaymentPicturePreview" alt="Uploaded Payment Image"
-                                            class="img-fluid rounded-3 shadow-sm mb-3" style="max-height: 250px;" />
-
-                                    </div>
-                                    <button type="button" @click="removePaymentPicture"
-                                        class="btn btn-outline-danger btn-sm text-center mb-3 align-items-center d-flex justify-content-center mx-auto">
-                                        <i class="bi bi-x-circle me-1"></i> Remove Uploaded Image
-                                    </button>
-                                    <div class="justify-content-center d-flex mb-3">
-                                        <span v-if="errors.payment_image" class="text-danger small">
-                                            <i class="bi bi-exclamation-circle-fill me-1"></i>{{ errors.payment_image[0]
-                                            }}
-                                        </span>
-                                    </div>
-
-                                    <!-- Pay Button -->
-                                    <button type="submit"
-                                        class="btn btn-success w-100 py-3 fw-semibold shadow-sm rounded-3"
-                                        @click="submitPayment(reservationDetails)">
-                                        <i class="bi bi-cash-coin me-2"></i> Pay for Room
-                                    </button>
-
                                 </div>
                             </div>
+
+                            <ReservationStatusAlert v-else :status="reservationDetails.status" role="tenant"
+                                class="mt-4" />
                         </div>
                     </div>
-
                 </div>
-
-
             </div>
         </div>
-
     </div>
     <Modalconfirmation ref="modal" />
-
 </template>
+
+<style scoped>
+/* Modern Color Palette */
+.bg-primary-soft {
+    background-color: #eef4ff;
+}
+
+.bg-light-soft {
+    background-color: #f8fafc;
+}
+
+.btn-soft-danger {
+    background-color: #fff1f1;
+    color: #dc3545;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-soft-danger:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Cards */
+.reservation-card {
+    transition: all 0.3s ease;
+    border: 1px solid #f1f5f9 !important;
+}
+
+.reservation-card:hover {
+    transform: translateY(-5px);
+    shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.icon-circle-sm {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Info Stack */
+.info-stack {
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row .label {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.info-row .value {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.85rem;
+}
+
+/* Upload Area */
+.upload-area {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 20px;
+    transition: 0.3s;
+    cursor: pointer;
+    background: white;
+}
+
+.upload-area:hover {
+    border-color: #3b82f6;
+    background: #f8fafc;
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+    .border-start-md {
+        border-left: 1px solid #e2e8f0 !important;
+    }
+}
+
+.card-img-overlay-custom {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+}
+
+.hover-up {
+    transition: 0.2s;
+}
+
+.hover-up:hover {
+    transform: translateY(-2px);
+}
+</style>
 
 <script>
 import axios from 'axios';

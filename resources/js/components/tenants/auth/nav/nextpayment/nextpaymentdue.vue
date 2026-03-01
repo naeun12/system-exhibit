@@ -1,128 +1,129 @@
 <template>
     <NotificationList ref="toastRef" />
 
-    <div class="container-fluid py-4">
-        <div class="row">
-            <!-- Left Column -->
-            <div class="col-md-8">
-                <!-- Payment History -->
-                <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+    <div class="container-fluid py-4 px-lg-5">
+        <div class="row g-4">
 
-                    <!-- Header -->
-                    <div class="card-header text-center text-white fw-bold"
-                        style="background: linear-gradient(90deg, #4edce2, #2cb5b8);">
-                        <h5 class="mb-0">📜 Payment History</h5>
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100">
+                    <div class="p-4 bg-white border-bottom d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">📜 Payment History</h5>
+                            <small class="text-muted">Track your recent room-related transactions</small>
+                        </div>
+                        <i class="bi bi-clock-history fs-4 text-info"></i>
                     </div>
 
-                    <div class="card-body p-4" style="background: #f9fdfd;">
-                        <!-- Scrollable Wrapper -->
-                        <div style="max-height: 600px; overflow-y: auto;">
+                    <div class="card-body p-0" style="background: #fdfefe;">
+                        <div class="px-4 py-3" style="max-height: 650px; overflow-y: auto;">
 
-                            <!-- Payment Item -->
-                            <div class="border rounded-3 p-3 mb-3 shadow-sm bg-white d-flex align-items-center justify-content-between hover-effect"
-                                v-for="(history, index) in allHistory" :key="index"
-                                style="transition: all 0.2s ease; border: 1px solid #d9f3f4;">
+                            <div class="payment-item d-flex align-items-center p-3 mb-3 bg-white border rounded-4 shadow-sm transition-all"
+                                v-for="(history, index) in allHistory" :key="index">
 
-                                <!-- Left Side (Tenant & Room Info) -->
+                                <div class="icon-box me-3 flex-shrink-0"
+                                    :class="history.type === 'Booking' ? 'bg-primary-subtle text-primary' : 'bg-info-subtle text-info'">
+                                    <i
+                                        :class="history.type === 'Booking' ? 'bi bi-house-check' : 'bi bi-credit-card'"></i>
+                                </div>
+
                                 <div class="flex-grow-1">
-                                    <p class="mb-1 fw-semibold text-dark">
-                                        {{ history.firstname }}
-                                        <span v-if="history.type === 'Booking'">Booking Payment</span>
-                                        <span v-else-if="history.type === 'Reservation'">Reservation Payment</span>
-                                        <span v-else-if="history.type === 'Extension Payment'">Extension Payment</span>
+                                    <h6 class="mb-1 fw-bold text-dark">
+                                        <span v-if="history.type === 'Booking'">Booking Fee</span>
+                                        <span v-else-if="history.type === 'Reservation'">Reservation Deposit</span>
+                                        <span v-else-if="history.type === 'Extension Payment'">Monthly Extension</span>
                                         <span v-else>{{ history.type }}</span>
-                                        #{{ history.reservation?.room?.roomID || history.booking?.room?.roomID ||
-                                        history.approved_tenant?.room?.roomID || 'N/A' }}
-                                    </p>
-
-                                    <p class="mb-0 text-muted small">
-                                        Payment Date: <strong>{{ formatDate(history.created_at) }}</strong>
+                                        <small class="text-muted ms-1 fw-normal text-uppercase"
+                                            style="font-size: 0.7rem;">
+                                            #{{ history.reservation?.room?.roomID || history.booking?.room?.roomID ||
+                                            'N/A' }}
+                                        </small>
+                                    </h6>
+                                    <p class="mb-0 text-muted small d-flex align-items-center">
+                                        <i class="bi bi-calendar-event me-1"></i> {{ formatDate(history.created_at) }}
+                                        <span class="mx-2">|</span>
+                                        <i class="bi bi-person-circle me-1"></i> {{ history.firstname }}
                                     </p>
                                 </div>
 
-                                <!-- Amount -->
-                                <div class="text-success fw-bold mx-3" v-if="history.amount">
-                                    ₱{{ formatAmount(history.amount) }}
-                                </div>
-
-                                <!-- Payment Method -->
-                                <div class="text-end">
-                                    <span class="badge rounded-pill px-3 py-2" :class="{
-                                        'bg-success text-white': history.paymentType === 'online',
-                                        'bg-primary text-white': history.paymentType === 'onsite',
-                                        'bg-secondary text-white': !history.paymentType
-                                    }">
+                                <div class="text-end ms-3">
+                                    <div class="fw-bold text-success fs-5 mb-1" v-if="history.amount">
+                                        +₱{{ formatAmount(history.amount) }}
+                                    </div>
+                                    <span class="badge rounded-pill fw-medium"
+                                        :class="history.paymentType === 'online' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'">
+                                        <i
+                                            :class="history.paymentType === 'online' ? 'bi bi-globe' : 'bi bi-geo-alt'"></i>
                                         {{ history.paymentType || 'N/A' }}
                                     </span>
                                 </div>
-                               
                             </div>
-                            <!-- End Payment Item -->
+
+                            <div v-if="allHistory.length === 0" class="text-center py-5">
+                                <i class="bi bi-receipt text-muted display-4"></i>
+                                <p class="text-muted mt-2">No transaction records found.</p>
+                            </div>
 
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column -->
-            <div class="col-md-4">
-                <!-- Payment Summary -->
-                <div class="card shadow-lg border-0 rounded-4 overflow-hidden"
-                    style="background: linear-gradient(135deg, #e6fafa, #ffffff);">
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden position-sticky" style="top: 20px;">
 
-                    <!-- Header -->
-                    <div class="card-header text-center text-white fw-bold"
-                        style="background: linear-gradient(90deg, #4edce2, #2cb5b8);">
-                        <h6 class="mb-0">💰 Payment Summary</h6>
+                    <div class="p-4 text-white text-center"
+                        style="background: linear-gradient(135deg, #4edce2 0%, #2cb5b8 100%);">
+                        <h6 class="mb-1 opacity-75 text-uppercase fw-bold small tracking-wider">Account Summary</h6>
+                        <h2 class="fw-bold mb-0">₱{{ formatAmount(totalAmount) }}</h2>
+                        <small>Total paid this month</small>
                     </div>
 
-                    <!-- Body -->
-                    <div class="card-body p-4">
-
-                        <!-- Date Picker -->
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Choose Date:</label>
-                            <input type="date" v-model="chooseDate" @change="paymentHistory()"
-                                class="form-control rounded-3 shadow-sm">
-                        </div>
-
-                        <!-- Current Bill -->
-                        <p class="fw-semibold text-secondary mb-2">📌 Current Bill:</p>
-                        <div class="progress mb-3 rounded-pill" style="height: 20px;">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated fw-bold"
-                                role="progressbar" :style="{ width: percent + '%' }">
-                                {{ Math.round(percent) }}%
+                    <div class="card-body p-4 bg-white">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">FILTER BY DATE</label>
+                            <div class="input-group border rounded-3 overflow-hidden shadow-sm">
+                                <span class="input-group-text bg-white border-0"><i class="bi bi-calendar3"></i></span>
+                                <input type="date" v-model="chooseDate" @change="paymentHistory()"
+                                    class="form-control border-0 ps-0">
                             </div>
                         </div>
 
-                        <!-- Total Amount -->
-                        <p class="fw-semibold text-dark mb-4">
-                            Total Amount This Month:
-                            <span class="text-success fs-5">₱{{ formatAmount(totalAmount) }}</span>
-                        </p>
-
-                        <!-- Payment Methods -->
-                        <p class="fw-semibold text-secondary mb-2">💳 Payment Method:</p>
-                        <div class="form-check border rounded-3 px-3 py-2 shadow-sm mb-2" style="cursor:pointer;">
-                            <input class="form-check-input" type="radio" v-model="paymentMethod" value="online"
-                                id="gcash" @change="paymentHistory()">
-                            <label class="form-check-label fw-semibold ms-2" for="gcash">online</label>
-
-                        </div>
-                        <div class="form-check border rounded-3 px-3 py-2 shadow-sm mb-2" style="cursor:pointer;">
-                            <input class="form-check-input" type="radio" v-model="paymentMethod" value="onsite"
-                                id="onsite" @change="paymentHistory()">
-                            <label class="form-check-label fw-semibold ms-2" for="onsite">Onsite</label>
-
+                        <div class="mb-4 pt-2 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small text-muted">BILLING PROGRESS</span>
+                                <span class="badge bg-dark rounded-pill">{{ Math.round(percent) }}%</span>
+                            </div>
+                            <div class="progress rounded-pill bg-light" style="height: 12px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                                    role="progressbar" :style="{ width: percent + '%' }">
+                                </div>
+                            </div>
+                            <p class="text-muted x-small mt-2">Current month usage compared to previous cycle.</p>
                         </div>
 
-                        <!-- Optional Future Add-ons -->
-                        <!-- 
-            <div class="form-check border rounded-3 px-3 py-2 shadow-sm">
-                <input class="form-check-input" type="radio" v-model="paymentMethod" value="paypal" id="paypal">
-                <label class="form-check-label fw-semibold ms-2" for="paypal">PayPal</label>
-            </div>
-            -->
+                        <div class="pt-3 border-top">
+                            <label class="form-label fw-bold small text-muted mb-3">DISPLAY METHOD</label>
+
+                            <div class="method-selector">
+                                <input type="radio" class="btn-check" name="payMethod" id="online"
+                                    v-model="paymentMethod" value="online" @change="paymentHistory()">
+                                <label
+                                    class="btn btn-outline-info w-100 mb-2 rounded-3 text-start d-flex justify-content-between"
+                                    for="online">
+                                    <span>🌐 Online (GCash)</span>
+                                    <i class="bi bi-check-circle-fill check-icon"></i>
+                                </label>
+
+                                <input type="radio" class="btn-check" name="payMethod" id="onsite"
+                                    v-model="paymentMethod" value="onsite" @change="paymentHistory()">
+                                <label
+                                    class="btn btn-outline-info w-100 mb-0 rounded-3 text-start d-flex justify-content-between"
+                                    for="onsite">
+                                    <span>🏢 Onsite (Cash)</span>
+                                    <i class="bi bi-check-circle-fill check-icon"></i>
+                                </label>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -130,6 +131,88 @@
         </div>
     </div>
 </template>
+
+<style scoped>
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* Custom Transaction Cards */
+.payment-item {
+    border-color: #f0f5f6 !important;
+}
+
+.payment-item:hover {
+    transform: translateX(5px);
+    border-color: #4edce2 !important;
+    background-color: #f4fdff !important;
+}
+
+.icon-box {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.25rem;
+}
+
+/* Sidebar Customizations */
+.tracking-wider {
+    letter-spacing: 1px;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+/* Custom Radio Buttons */
+.method-selector .btn-outline-info {
+    border: 1px solid #e9ecef;
+    color: #495057;
+    padding: 0.75rem 1rem;
+}
+
+.method-selector .btn-outline-info:hover {
+    border-color: #4edce2;
+    background-color: #f8fdfe;
+}
+
+.method-selector .btn-check:checked+.btn-outline-info {
+    background-color: #f0fdfd;
+    border-color: #4edce2;
+    color: #0c5460;
+    font-weight: bold;
+}
+
+.check-icon {
+    display: none;
+}
+
+.method-selector .btn-check:checked+.btn-outline-info .check-icon {
+    display: block;
+    color: #4edce2;
+}
+
+/* Smooth Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4edce2;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #2cb5b8;
+}
+</style>
 <script>
 import axios from 'axios';
 import Loader from '@/components/loader.vue';

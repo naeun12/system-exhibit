@@ -3,72 +3,81 @@
     <NotificationList ref="toastRef" />
 
     <div class="container mt-5">
-
-        <div class="d-flex justify-content-end align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold text-dark mb-0">Dormitory Listings</h4>
             <div class="d-flex gap-2 flex-wrap">
-                <!-- View Rooms Button -->
-                <button class="btn btn-outline-secondary shadow-sm px-4 rounded-pill d-flex align-items-center gap-2"
+                <button
+                    class="btn btn-white border shadow-sm px-4 rounded-3 d-flex align-items-center gap-2 transition-base"
                     @click="ViewRoomsPage">
-                    <i class="bi bi-door-open-fill"></i>
-                    View Rooms
+                    <i class="bi bi-door-open text-secondary"></i>
+                    <span class="fw-semibold small">View Rooms</span>
                 </button>
 
-                <!-- Add Dorm Button -->
-                <button class="btn btn-outline-primary shadow-sm px-4 rounded-pill d-flex align-items-center gap-2"
+                <button class="btn btn-primary shadow-sm px-4 rounded-3 d-flex align-items-center gap-2 transition-base"
                     @click="VisibleAddModal = true" :disabled="!isVerified" :title="isVerified
                         ? 'Add Dormitory'
                         : 'Your account is not verified. Please verify your account to add dormitories.'">
-                    <i class="bi bi-plus-circle"></i>
-                    Add Dorm
+                    <i class="bi bi-plus-lg"></i>
+                    <span class="fw-semibold small">Add Dorm</span>
                 </button>
-
-
             </div>
-
         </div>
+
         <div v-if="!isVerified"
-            class="alert alert-warning border-0 shadow-sm rounded-3 p-4 mb-4 d-flex align-items-center gap-3">
-            <i class="bi bi-shield-lock-fill fs-3 text-warning"></i>
-            <div>
-                <h6 class="fw-bold text-dark mb-1">Account Not Verified</h6>
-                <p class="mb-2 small text-muted">
-                    Please verify your account to unlock all features including adding dormitories.
-                    Verification ensures security and trust within the platform.
+            class="alert bg-white border-start border-warning border-4 shadow-sm rounded-4 p-3 mb-4 d-flex align-items-center gap-3">
+            <div class="icon-box bg-warning-subtle rounded-circle p-2">
+                <i class="bi bi-shield-lock-fill fs-4 text-warning"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="fw-bold text-dark mb-0 small">Account Verification Required</h6>
+                <p class="mb-0 extra-small text-muted">
+                    Adding dormitories is currently disabled. Please complete verification to unlock this feature.
                 </p>
-                <button class="btn btn-warning btn-sm rounded-pill shadow-sm px-3" @click="goToVerificationPage">
-                    🔒 Verify Now
-                </button>
             </div>
+            <button class="btn btn-warning btn-sm fw-bold rounded-3 px-3 shadow-none" @click="goToVerificationPage">
+                Verify Now
+            </button>
         </div>
 
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+            <div class="row g-3">
+                <div class="col-12 col-lg-5">
+                    <div class="input-group input-group-merge">
+                        <span class="input-group-text bg-light border-0 pe-0">
+                            <i class="bi bi-search text-muted small"></i>
+                        </span>
+                        <input type="text" class="form-control bg-light border-0 py-2 ps-3 small shadow-none"
+                            placeholder="Search by dormitory name..." v-model="searchTerm" />
+                    </div>
+                </div>
 
-        <div class="input-group mb-4 w-100 shadow-sm rounded-pill overflow-hidden" style="border:2px solid #4edce2;">
-            <span class="input-group-text bg-white border-0">
-                <i class="bi bi-search text-primary"></i>
-            </span>
-            <input type="text" class="form-control border-0 shadow-none" placeholder="Search Dormitories name"
-                aria-label="Search Locations" v-model="searchTerm" />
-        </div>
-        <div class="mb-1 d-flex gap-2 flex-wrap justify-content-start">
-            <div class="col-md-6 col-lg-4 mb-2">
-                <select class="form-select shadow-sm rounded-4" v-model="selectedLocation" @change="dropdownLocation"
-                    style="border:2px solid #4edce2;">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted small"><i
+                                class="bi bi-geo-alt"></i></span>
+                        <select class="form-select border-start-0 ps-0 small shadow-none fw-medium"
+                            v-model="selectedLocation" @change="dropdownLocation">
+                            <option disabled value="">Select Locations</option>
+                            <option value="all">All Locations</option>
+                            <option value="mandaue">Mandaue City</option>
+                            <option value="lapu-lapu">Lapu-Lapu</option>
+                        </select>
+                    </div>
+                </div>
 
-                    <option disabled value="">Select Locations</option>
-                    <option value="all">All Locations</option>
-                    <option value="mandaue">Mandaue City</option>
-                    <option value="lapu-lapu">Lapu-Lapu</option>
-                </select>
-            </div>
-            <div class="col-md-6 col-lg-4 mb-2">
-                <select class="form-select shadow-sm rounded-4" v-model="selectedAvailability"
-                    @change="dropdownAvailability" style="border:2px solid #4edce2;">
-
-                    <option disabled value="">Select Availability</option>
-                    <option value="all">All Availability</option>
-                    <option value="Available">Available</option>
-                    <option value="Not Available">Not Available</option>
-                </select>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted small"><i
+                                class="bi bi-check-circle"></i></span>
+                        <select class="form-select border-start-0 ps-0 small shadow-none fw-medium"
+                            v-model="selectedAvailability" @change="dropdownAvailability">
+                            <option disabled value="">Select Availability</option>
+                            <option value="all">All Availability</option>
+                            <option value="Available">Available</option>
+                            <option value="Not Available">Not Available</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
         <!-- Search Bar -->
@@ -78,7 +87,7 @@
         </div>
         <!-- Table -->
         <div class="container bg-white rounded shadow-sm p-3"
-            style="border: 1px solid #4edce2; border-radius: 0.5rem; max-height: 700px; overflow-y: auto;">
+            style=" border-radius: 0.5rem; max-height: 700px; overflow-y: auto;">
 
             <table class="table bg-info table-bordered table-hover mb-0"
                 style="border-collapse: separate; border-spacing: 0;">
@@ -127,7 +136,7 @@
 
 
         <!-- Pagination with Bootstrap 5 -->
-        <div v-if="lastPage > 1" class="d-flex justify-content-center align-items-center my-3">
+        <div class="d-flex justify-content-center align-items-center my-3">
             <nav aria-label="Page navigation">
                 <ul class="pagination mb-0">
                     <li :class="['page-item', { disabled: currentPage === 1 }]">
@@ -153,211 +162,250 @@
             </nav>
         </div>
         <!-- Modal Add Dorm -->
-        <div v-if="VisibleAddModal" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0, 0, 0, 0.5);">
+        <div v-if="VisibleAddModal" class="modal fade show d-block" tabindex="-1"
+            style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-                    <!-- Modal Header -->
-                    <div class="modal-header text-black py-3">
-                        <h5 class="modal-title fw-bold">🏠 Add Dorm</h5>
-                        <button type="button" class="btn-close btn-close-black" @click="CloseAddModal"></button>
+
+                    <div class="modal-header border-0 bg-white pt-4 px-4 pb-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-circle bg-primary-subtle text-primary"
+                                style="width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-house-add-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Add New Dormitory</h5>
+                                <small class="text-muted">Register your property on the DormHub network</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close shadow-none" @click="CloseAddModal"></button>
                     </div>
-                    <!-- Modal Body -->
-                    <div class="modal-body bg-white">
-                        <div class="p-3 d-flex align-items-center flex-wrap bg-light border rounded shadow-sm"
-                            style="gap: 1rem;">
-                            <img :src="getAssetPath('images/Logo/logo.png')" alt="Company Logo" width="50" class="me-3"
-                                style="border-radius: 8px;" />
 
-                            <span class="fw-bold fs-5 logo-text me-4" style="color: #2c3e50; user-select: none;">
-                                DormHub
-                            </span>
-
-                            <div class="d-flex flex-column flex-grow-1" style="gap: 0.25rem;">
-                                <small class="text-muted d-flex align-items-center" style="gap: 0.3rem;">
-                                    <span>📍</span>
-                                    Click <strong>Select address</strong> to locate your dormitory.
-                                </small>
-
-                                <small class="text-muted d-flex align-items-center" style="gap: 0.3rem;">
-                                    <span>✅</span>
-                                    Ensure all required fields are filled before submitting.
-                                </small>
+                    <div class="modal-body px-4 pb-4 bg-white">
+                        <div class="p-3 mb-4 d-flex align-items-center bg-light rounded-3 border-0 shadow-sm">
+                            <img :src="getAssetPath('images/Logo/logo.png')" alt="Logo" width="40"
+                                class="me-3 rounded-2" />
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap gap-3">
+                                    <small class="text-muted d-flex align-items-center gap-1">
+                                        <i class="bi bi-geo-alt-fill text-primary"></i>
+                                        Click <strong>Select address</strong> to pin location.
+                                    </small>
+                                    <small class="text-muted d-flex align-items-center gap-1">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        Complete all fields for better visibility.
+                                    </small>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row g-3">
-                            <!-- Left Column -->
-                            <div class="col">
-                                <div class="form-floating mb-3 mt-3">
-                                    <input type="text" class="form-control border-primary shadow-sm" id="dormName"
-                                        v-model="dorm_name" placeholder="Dorm Name"
-                                        style="height: 48px; font-size: 1rem;" />
-                                    <label for="dormName" class="fw-semibold text-primary">Dorm Name</label>
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-6">
+                                <div
+                                    class="section-label mb-3 fw-bold text-uppercase small text-muted letter-spacing-1">
+                                    Basic Details</div>
+
+                                <div class="form-floating mb-1">
+                                    <input type="text" class="form-control rounded-3 border-light-subtle shadow-none"
+                                        id="dormName" v-model="dorm_name" placeholder="Dorm Name" />
+                                    <label for="dormName">Dormitory Name</label>
+                                </div>
+                                <div class="mb-3 text-danger extra-small fw-semibold" v-if="errors.dorm_name">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ errors.dorm_name[0] }}
                                 </div>
 
-                                <span class="mb-3 text-danger small d-flex align-items-center gap-1"
-                                    v-if="errors.dorm_name">
-                                    <i class="fa-solid fa-circle-exclamation"></i>
-                                    {{ errors.dorm_name[0] }}
-                                </span>
-                                <div class="form-floating mt-3">
-                                    <input type="text" class="form-control bg-light text-muted" id="address"
-                                        v-model="address" placeholder="Address" readonly
-                                        style="height: 48px; cursor: not-allowed;" />
-                                    <label for="address" class="fw-semibold">Address</label>
-                                </div>
-
-                                <div class="d-grid mb-3">
-                                    <button type="button" class="btn btn-outline-primary fw-semibold"
-                                        @click="VisibleMap = true" style="gap: 0.5rem;">
-                                        📍 Select address
+                                <div class="input-group mb-1">
+                                    <div class="form-floating flex-grow-1">
+                                        <input type="text"
+                                            class="form-control rounded-start-3 border-light-subtle bg-light shadow-none"
+                                            id="address" v-model="address" placeholder="Address" readonly />
+                                        <label for="address">Property Address</label>
+                                    </div>
+                                    <button class="btn btn-primary px-3 rounded-end-3" type="button"
+                                        @click="VisibleMap = true">
+                                        <i class="bi bi-map-fill"></i>
                                     </button>
                                 </div>
-
-                                <span class="mb-3 text-danger " v-if="errors.address">
-                                    <i class="fa-solid fa-circle-exclamation"></i>
-                                    {{ errors.address[0] }}
-                                </span>
-                                <div class="form-floating mb-3 mt-3">
-                                    <textarea class="form-control border-primary shadow-sm text-muted" id="description"
-                                        v-model="description" placeholder="Enter Description"
-                                        style="height: 150px; font-size: 1rem;"></textarea>
-                                    <label for="description" class="fw-semibold text-primary">Description</label>
+                                <div class="mb-3 text-danger extra-small fw-semibold" v-if="errors.address">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ errors.address[0] }}
                                 </div>
 
+                                <div class="form-floating mb-1">
+                                    <textarea class="form-control rounded-3 border-light-subtle shadow-none"
+                                        id="description" v-model="description" placeholder="Description"
+                                        style="height: 120px"></textarea>
+                                    <label for="description">Dormitory Description</label>
+                                </div>
+                                <div class="mb-3 text-danger extra-small fw-semibold" v-if="errors.description">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ errors.description[0] }}
+                                </div>
 
-                                <span class="mb-3 text-danger" v-if="errors.description">
-                                    <i class="fa-solid fa-circle-exclamation"></i>{{ errors.description[0]
-                                    }}</span>
-
-                                <div>
-                                    <label for="total_rooms">Number of Rooms</label>
-
-                                    <div class="mb-3 mt-3 d-flex align-items-center gap-2">
-
-                                        <button class="btn btn-outline-danger" @click="decreamnentRooms()"><span
-                                                class="fw-bold">-</span></button>
-                                        <input type="text" class="form-control w-100 text-center" id="total_rooms"
-                                            placeholder="0" v-model="total_rooms" readonly>
-                                        <button class="btn btn-outline-success" @click="increamentRooms()"><span
-                                                class="fw-bold">+</span></button>
+                                <div class="p-3 bg-light rounded-3 border border-light-subtle mt-2">
+                                    <label class="fw-bold small text-dark mb-2 d-block">Number of Available
+                                        Rooms</label>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <button class="btn btn-white border shadow-sm rounded-circle p-0"
+                                            @click="decreamnentRooms()" style="width: 35px; height: 35px">
+                                            <i class="bi bi-dash-lg"></i>
+                                        </button>
+                                        <input type="text"
+                                            class="form-control bg-transparent border-0 text-center fw-bold fs-5 p-0 shadow-none"
+                                            v-model="total_rooms" readonly style="width: 60px">
+                                        <button class="btn btn-white border shadow-sm rounded-circle p-0"
+                                            @click="increamentRooms()" style="width: 35px; height: 35px">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
-                            <!-- Middle Column -->
-                            <div class="col">
-                                <div class="form-floating mb-3 mt-3">
-                                    <input type="email" class="form-control border-primary shadow-sm" id="contact_email"
-                                        placeholder="Contact Email" v-model="contact_email"
-                                        style="height: 48px; font-size: 1rem;" />
-                                    <label for="contact_email" class="fw-semibold text-primary">Contact Email</label>
+
+                            <div class="col-12 col-lg-6">
+                                <div
+                                    class="section-label mb-3 fw-bold text-uppercase small text-muted letter-spacing-1">
+                                    Contact & Rules</div>
+
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-1">
+                                            <input type="email"
+                                                class="form-control rounded-3 border-light-subtle shadow-none"
+                                                id="contact_email" placeholder="Email" v-model="contact_email" />
+                                            <label for="contact_email">Business Email</label>
+                                        </div>
+                                        <div class="mb-3 text-danger extra-small fw-semibold"
+                                            v-if="errors.contact_email">
+                                            {{ errors.contact_email[0] }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-1">
+                                            <input type="tel"
+                                                class="form-control rounded-3 border-light-subtle shadow-none"
+                                                id="contact_phone" placeholder="Phone" v-model="contact_phone" />
+                                            <label for="contact_phone">Contact Phone</label>
+                                        </div>
+                                        <div class="mb-3 text-danger extra-small fw-semibold"
+                                            v-if="errors.contact_phone">
+                                            {{ errors.contact_phone[0] }}
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <span class="mb-3 text-danger mt-3" v-if="errors.contact_email"> <i
-                                        class="fa-solid fa-circle-exclamation"></i> {{
-                                            errors.contact_email[0] }}</span>
-                                <div class="form-floating mb-3 mt-3">
-                                    <input type="tel" class="form-control border-primary shadow-sm" id="contact_phone"
-                                        placeholder="Contact Phone" v-model="contact_phone"
-                                        style="height: 48px; font-size: 1rem;" />
-                                    <label for="contact_phone" class="fw-semibold text-primary">Contact Phone</label>
+                                <div class="form-floating mb-1">
+                                    <input type="tel"
+                                        class="form-control rounded-3 border-light-subtle shadow-none fw-bold text-primary"
+                                        id="gcash" placeholder="Gcash" v-model="gcashNumber" />
+                                    <label for="gcash">GCash Number (For Payments)</label>
+                                </div>
+                                <div class="mb-3 text-danger extra-small fw-semibold" v-if="errors.gcashNumber">
+                                    {{ errors.gcashNumber[0] }}
                                 </div>
 
-                                <span class="text-danger mb-3" v-if="errors.contact_phone"> <i
-                                        class="fa-solid fa-circle-exclamation"></i> {{
-                                            errors.contact_phone[0] }}</span>
-                                <div class="form-floating mb-3 mt-3">
-                                    <input type="tel" class="form-control border-primary shadow-sm" id="contact_phone"
-                                        placeholder="Gcash Number" v-model="gcashNumber"
-                                        style="height: 48px; font-size: 1rem;" />
-                                    <label for="contact_phone" class="fw-semibold text-primary">Gcash Number</label>
-                                </div>
-                                <span class="text-danger mb-3" v-if="errors.gcashNumber"> <i
-                                        class="fa-solid fa-circle-exclamation"></i> {{
-                                            errors.gcashNumber[0] }}</span>
-
-                                <div class="form-floating mb-3 mt-3">
-                                    <input type="text" class="form-control border-primary shadow-sm" id="building_type"
-                                        placeholder="Enter Building Type" v-model="building_type"
-                                        style="height: 48px; font-size: 1rem;" />
-                                    <label for="building_type" class="fw-semibold text-primary">Building Type</label>
-                                </div>
-
-                                <span class="text-danger mb-3" v-if="errors.building_type"> <i
-                                        class="fa-solid fa-circle-exclamation"></i> {{
-                                            errors.building_type[0] }}</span>
-                                <div class="form-floating mb-3 mt-3">
-                                    <select class="form-select border-primary shadow-sm" id="availability"
-                                        v-model="availability" style="height: 48px; font-size: 1rem;">
-                                        <option disabled value="">Select Availability</option>
-                                        <option value="Available">Available</option>
-                                        <option value="Not Available">Not Available</option>
-                                    </select>
-                                    <label for="availability" class="fw-semibold text-primary">Select
-                                        Availability</label>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-1">
+                                            <input type="text"
+                                                class="form-control rounded-3 border-light-subtle shadow-none"
+                                                id="building_type" placeholder="Type" v-model="building_type" />
+                                            <label for="building_type">Building Type</label>
+                                        </div>
+                                        <div class="mb-3 text-danger extra-small fw-semibold"
+                                            v-if="errors.building_type">
+                                            {{ errors.building_type[0] }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <select class="form-select rounded-3 border-light-subtle shadow-none"
+                                                id="availability" v-model="availability">
+                                                <option disabled value="">Choose...</option>
+                                                <option value="Available">Available</option>
+                                                <option value="Not Available">Not Available</option>
+                                            </select>
+                                            <label for="availability">Availability</label>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <span class="text-danger mb-3" v-if="errors.availability">
-                                    <i class="fa-solid fa-circle-exclamation"></i> {{
-                                        errors.availability[0] }}</span>
-                                <div class="form-floating mb-3 mt-3">
-                                    <select class="form-select border-primary shadow-sm" id="occupancy_type"
-                                        v-model="occupancy_type" style="height: 48px; font-size: 1rem;">
-                                        <option disabled value="">Select Occupancy Type</option>
+                                <div class="form-floating mb-1">
+                                    <select class="form-select rounded-3 border-light-subtle shadow-none"
+                                        id="occupancy_type" v-model="occupancy_type">
+                                        <option disabled value="">Select Type</option>
                                         <option value="Male only">Male only</option>
                                         <option value="Female only">Female only</option>
-                                        <option value="Mixed (Male & Female – separate floors)">Mixed (Male & Female –
-                                            separate floors)</option>
+                                        <option value="Mixed (Male & Female – separate floors)">Mixed (Separate Floors)
+                                        </option>
                                         <option value="Mixed (Unspecified)">Mixed (Unspecified)</option>
                                     </select>
-                                    <label for="occupancy_type" class="fw-semibold text-primary">Occupancy Type</label>
+                                    <label for="occupancy_type">Occupancy Policy</label>
                                 </div>
-
-                                <span class="text-danger mb-3" v-if="errors.occupancy_type"> <i
-                                        class="fa-solid fa-circle-exclamation"></i> {{
-                                            errors.occupancy_type[0] }}</span>
-
+                                <div class="mb-4 text-danger extra-small fw-semibold" v-if="errors.occupancy_type">
+                                    {{ errors.occupancy_type[0] }}
+                                </div>
 
                                 <div class="d-grid">
                                     <button type="submit" @click="DisplayModalImages"
-                                        class="btn btn-outline-success btn-lg">
-                                        Upload Dormitory Images
+                                        class="btn btn-dark btn-lg rounded-3 py-3 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                                        <i class="bi bi-images"></i>
+                                        <span class="fs-6 fw-bold">Proceed to Image Upload</span>
                                     </button>
                                 </div>
                             </div>
-                            <!-- Right Column -->
                         </div>
                     </div>
-                    <!-- Modal Footer -->
                 </div>
             </div>
             <Toastcomponents ref="toast" />
         </div>
         <!-- MAP MODAL -->
         <div v-if="VisibleMap" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);" @click.self="VisibleMap = false">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content position-relative">
+            style="background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);"
+            @click.self="VisibleMap = false">
 
-                    <!-- Modal Header -->
-                    <div class="modal-header">
-                        <h5 class="modal-title">Dorm Location</h5>
-                        <button type="button" class="btn-close" @click="VisibleMap = false" aria-label="Close"></button>
-                    </div>
-                    <!-- Modal Body with Map -->
-                    <div class="modal-body pt-3 position-relative">
-                        <!-- 📍 Instruction -->
-                        <div class="mb-2 text-muted" style="font-size: 14px;">
-                            📍 Use this pin to locate your dormitory.
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+                    <div class="modal-header border-0 bg-white pt-4 px-4 pb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-primary-subtle p-2 rounded-3 text-primary">
+                                <i class="bi bi-geo-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Dorm Location</h5>
+                                <small class="text-muted">Pinpoint the exact location of your property</small>
+                            </div>
                         </div>
-                        <!-- Map Container -->
-                        <div id="AddMap" class="rounded" style="height: 400px; width: 100%;"></div>
+                        <button type="button" class="btn-close shadow-none" @click="VisibleMap = false"
+                            aria-label="Close"></button>
                     </div>
-                    <!-- Modal Footer -->
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" @click="VisibleMap = false">
-                            Back to Inputs
+
+                    <div class="modal-body p-4 position-relative bg-white">
+
+                        <div
+                            class="alert alert-info border-0 bg-light-subtle rounded-3 py-2 px-3 mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-info-circle-fill text-info"></i>
+                            <span class="small fw-medium text-dark">
+                                Drag the pin or click on the map to set the dormitory location.
+                            </span>
+                        </div>
+
+                        <div class="position-relative">
+                            <div id="AddMap" class="rounded-3 border shadow-inner"
+                                style="height: 450px; width: 100%; border: 1px solid #e2e8f0 !important;">
+                            </div>
+
+                            <div class="position-absolute bottom-0 start-0 m-3 z-3">
+                                <span class="badge bg-dark bg-opacity-75 backdrop-blur px-3 py-2 rounded-pill small">
+                                    <i class="bi bi-crosshair me-1"></i> Interactive Map
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-0 bg-light py-3 px-4">
+                        <button type="button" class="btn btn-white border shadow-sm fw-semibold rounded-3 px-4"
+                            @click="VisibleMap = false">
+                            <i class="bi bi-arrow-left me-2"></i> Confirm & Back to Inputs
                         </button>
                     </div>
 
@@ -366,402 +414,327 @@
         </div>
         <!-- Amenities Modal -->
         <div class="modal fade show d-block w-100" v-if="amenitiesModal" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);" @click.self="amenitiesModal = false">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg rounded-4">
-                    <div class="modal-header  text-dark rounded-top-4">
-                        <h5 class="modal-title d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-circle-plus text-primary"></i>
-                            Add Amenities <span class="text-muted small">(Optional)</span>
+            style="background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);"
+            @click.self="closeaminitiemodal">
+            <div class="modal-dialog modal-md modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header border-0 pt-4 px-4 pb-2 bg-white">
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                            <div class="bg-primary-subtle p-2 rounded-3 text-primary">
+                                <i class="bi bi-stars"></i>
+                            </div>
+                            Add Amenities
                         </h5>
-                        <button type="button" class="btn-close btn-close-dark" @click="closeaminitiemodal"
-                            aria-label="Close"></button>
+                        <button type="button" class="btn-close shadow-none" @click="closeaminitiemodal"></button>
                     </div>
-                    <Toastcomponents ref="toast" />
 
-                    <div class="modal-body">
-                        <div v-for="(amenity, index) in amenities" :key="index" class="form-floating mb-3">
-                            <input type="text" class="form-control mb-2" v-model="amenities[index]"
-                                :id="'amenity' + index" placeholder="Enter amenity" />
-                            <label :for="'amenity' + index">Amenity {{ index + 1 }}</label>
-                            <span class="text-danger mb-3 " v-if="errors.amenities">{{ errors.amenities[0] }}</span>
+                    <div class="modal-body px-4 pb-4 bg-white">
+                        <p class="text-muted small mb-4">List up to 4 key features (e.g., Free Wi-Fi, Aircon, Gym).</p>
+                        <Toastcomponents ref="toast" />
 
+                        <div v-for="(amenity, index) in amenities" :key="index"
+                            class="position-relative mb-3 animate-in">
+                            <div class="form-floating d-flex align-items-center gap-2">
+                                <input type="text"
+                                    class="form-control rounded-3 border-light-subtle shadow-none flex-grow-1"
+                                    v-model="amenities[index]" :id="'amenity' + index" placeholder="Enter amenity" />
+                                <label :for="'amenity' + index">Amenity #{{ index + 1 }}</label>
+
+                                <i v-if="index > 0" class="bi bi-x-circle text-muted opacity-50 pe-2"></i>
+                            </div>
+                            <span class="text-danger extra-small mt-1 d-block fw-semibold" v-if="errors.amenities">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ errors.amenities[0] }}
+                            </span>
                         </div>
 
-                        <button class="btn btn-primary mb-4" @click="addAmenity" :disabled="amenities.length >= 4"
-                            :title="amenities.length >= 4 ? 'Max 4 amenities allowed' : 'Add Amenity'">
-                            <i class="fa-solid fa-plus"></i> Add Amenity
-                        </button>
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <span class="small fw-medium" :class="amenities.length >= 4 ? 'text-danger' : 'text-muted'">
+                                {{ amenities.length }} of 4 added
+                            </span>
+                            <button
+                                class="btn btn-primary rounded-3 px-4 shadow-sm fw-bold d-flex align-items-center gap-2"
+                                @click="addAmenity" :disabled="amenities.length >= 4">
+                                <i class="bi bi-plus-lg"></i> Add New
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="modal fade show d-block w-100" v-if="rulesandpoliciesModal" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);" @click.self="rulesandpoliciesModal = false">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg rounded-4">
-                    <div class="modal-header  text-dark rounded-top-4">
-                        <h5 class="modal-title d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-circle-plus text-primary"></i>
-                            Add Rules and Policy <span class="text-muted small">(Optional)</span>
-                        </h5>
-                        <button type="button" class="btn-close btn-close-dark" @click="rulesandpoliciesModal = false"
-                            aria-label="Close"></button>
-                    </div>
-                    <Toastcomponents ref="toast" />
 
-                    <div class="modal-body">
-                        <div v-for="(rule, index) in rules" :key="index" class="form-floating mb-3">
-                            <input type="text" class="form-control mb-2" v-model="rules[index]" :id="'rule' + index"
-                                placeholder="Enter rule or policy" />
-                            <label :for="'rule' + index">Rule/Policy {{ index + 1 }}</label>
-                            <span class="text-danger mb-3 " v-if="errors.rules">{{ errors.rules[0]
-                            }}</span>
+        <div class="modal fade show d-block w-100" v-if="rulesandpoliciesModal" tabindex="-1"
+            style="background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);"
+            @click.self="rulesandpoliciesModal = false">
+            <div class="modal-dialog modal-md modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header border-0 pt-4 px-4 pb-2 bg-white">
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                            <div class="bg-warning-subtle p-2 rounded-3 text-warning">
+                                <i class="bi bi-shield-exclamation"></i>
+                            </div>
+                            Rules & Policies
+                        </h5>
+                        <button type="button" class="btn-close shadow-none"
+                            @click="rulesandpoliciesModal = false"></button>
+                    </div>
+
+                    <div class="modal-body px-4 pb-4 bg-white">
+                        <p class="text-muted small mb-4">Set clear expectations for your tenants (max 4).</p>
+                        <Toastcomponents ref="toast" />
+
+                        <div v-for="(rule, index) in rules" :key="index" class="mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control rounded-3 border-light-subtle shadow-none"
+                                    v-model="rules[index]" :id="'rule' + index" placeholder="Enter rule" />
+                                <label :for="'rule' + index">Rule #{{ index + 1 }}</label>
+                            </div>
+                            <span class="text-danger extra-small mt-1 d-block fw-semibold" v-if="errors.rules">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ errors.rules[0] }}
+                            </span>
                         </div>
-                        <button class="btn btn-primary mb-4" @click="addRulesAndpolicy"
-                            :disabled="addRulesAndpolicy.length >= 4"
-                            :title="addRulesAndpolicy.length >= 4 ? 'Max 4 rules/policies allowed' : 'Add Rule/Policy'">
-                            <i class="fa-solid fa-plus"></i> Add Rule/Policy
-                        </button>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <span class="small fw-medium" :class="rules.length >= 4 ? 'text-danger' : 'text-muted'">
+                                {{ rules.length }} of 4 added
+                            </span>
+                            <button
+                                class="btn btn-primary rounded-3 px-4 shadow-sm fw-bold d-flex align-items-center gap-2"
+                                @click="addRulesAndpolicy" :disabled="rules.length >= 4">
+                                <i class="bi bi-plus-lg"></i> Add New
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
         <!-- Update Modal -->
         <div v-if="VisibleUpdateModal" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0, 0, 0, 0.5);">
+            style="background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);">
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-                    <!-- Modal Header -->
-                    <div class="modal-header text-dark py-3">
-                        <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-pen-to-square text-primary"></i>
-                            Update Dorm
-                        </h5>
-                        <button type="button" class="btn-close btn-close-dark" @click="VisibleUpdateModal = false"
-                            aria-label="Close"></button>
+
+                    <div class="modal-header bg-white border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary-subtle p-2 rounded-3 text-primary">
+                                <i class="fa-solid fa-pen-to-square fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Update Dormitory Details</h5>
+                                <p class="text-muted small mb-0">Modify your property listings and policies</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close shadow-none"
+                            @click="VisibleUpdateModal = false"></button>
                     </div>
 
                     <Toastcomponents ref="toast" />
 
-                    <!-- Modal Body -->
                     <form @submit.prevent="updateDorm">
-                        <div class="modal-body bg-white">
-                            <div
-                                class="p-3 d-flex align-items-center flex-wrap gap-3 shadow-sm rounded-4 bg-light border mb-3">
-                                <!-- Logo + Name -->
-                                <div class="d-flex align-items-center me-4">
-                                    <img :src="getAssetPath('images/Logo/logo.png')" alt="Company Logo" width="50"
-                                        class="me-2 rounded-circle border">
-                                    <span class="fw-bold fs-5 logo-text text-primary">DormHub</span>
-                                </div>
+                        <div class="modal-body bg-white p-4">
 
-                                <!-- Instructions -->
-                                <div class="d-flex flex-column small text-muted">
-                                    <div class="mb-1">
-                                        📍 Click <strong class="text-dark">Select address</strong> to locate your
-                                        dormitory.
-                                    </div>
+                            <div
+                                class="d-flex align-items-center justify-content-between p-3 rounded-4 bg-light border-0 mb-4 shadow-sm">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img :src="getAssetPath('images/Logo/logo.png')" alt="Logo" width="45"
+                                        class="rounded-circle border bg-white">
                                     <div>
-                                        ✅ Ensure all required fields are filled before submitting.
+                                        <span class="fw-bold text-primary d-block">DormHub Editor</span>
+                                        <span class="text-muted extra-small">📍 Ensure your location is accurate for
+                                            tenants.</span>
                                     </div>
+                                </div>
+                                <div class="d-none d-md-block text-end">
+                                    <span class="badge bg-white text-dark border rounded-pill px-3 py-2">
+                                        <i class="fa-solid fa-circle-check text-success me-1"></i> Auto-validating
+                                        fields
+                                    </span>
                                 </div>
                             </div>
 
-
-                            <div class="row g-3">
-                                <!-- Left Column -->
+                            <div class="row g-4">
                                 <div class="col-md-4">
-                                    <div class="form-floating mb-2">
-                                        <input type="text" class="form-control  rounded-4 border-primary shadow-sm"
-                                            id="dormName" v-model="editDormData.dormName" placeholder="Dorm Name">
-                                        <label for="dormName" class="text-primary">Dorm Name</label>
-                                        <span class="text-danger small d-flex align-items-center mt-1"
+                                    <h6 class="fw-bold mb-3 text-dark d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-info-circle text-primary"></i> Basic Info
+                                    </h6>
+
+                                    <div class="form-floating mb-3">
+                                        <input type="text"
+                                            class="form-control rounded-3 border-light-subtle shadow-none" id="dormName"
+                                            v-model="editDormData.dormName" placeholder="Dorm Name">
+                                        <label for="dormName">Dorm Name</label>
+                                        <div class="text-danger extra-small fw-bold mt-1"
                                             v-if="errors.editDormData?.dormName">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.dormName[0] }}
-                                        </span>
+                                            <i class="fa-solid fa-circle-exclamation me-1"></i> {{
+                                            errors.editDormData.dormName[0] }}
+                                        </div>
                                     </div>
 
-                                    <div class="form-floating mb-2 position-relative">
-                                        <input type="text" class="form-control  rounded-4 border-primary shadow-sm"
-                                            id="address" v-model="editDormData.address" placeholder="Address" readonly>
-                                        <label for="address" class="text-primary">Address</label>
-
-                                        <!-- Error message with icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
-                                            v-if="errors.editDormData?.address">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.address[0] }}
-                                        </span>
+                                    <div class="input-group mb-2">
+                                        <div class="form-floating flex-grow-1">
+                                            <input type="text"
+                                                class="form-control rounded-start-3 border-light-subtle shadow-none bg-light"
+                                                id="address" v-model="editDormData.address" placeholder="Address"
+                                                readonly>
+                                            <label for="address">Property Address</label>
+                                        </div>
+                                        <button class="btn btn-primary px-3" type="button"
+                                            @click="UpdateVisibleMap = true">
+                                            <i class="fa-solid fa-map-location-dot"></i>
+                                        </button>
                                     </div>
-                                    <button type="button" class="btn mb-2 btn-outline-primary w-100"
-                                        @click="UpdateVisibleMap = true">
-                                        📍 Select Address
-                                    </button>
+                                    <div class="text-danger extra-small fw-bold mb-3"
+                                        v-if="errors.editDormData?.address">
+                                        <i class="fa-solid fa-circle-exclamation me-1"></i> {{
+                                        errors.editDormData.address[0] }}
+                                    </div>
 
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Description Icon -->
-
-
-                                        <textarea class="form-control  rounded-4 border-primary shadow-sm"
+                                    <div class="form-floating mb-3">
+                                        <textarea class="form-control rounded-3 border-light-subtle shadow-none"
                                             id="description" v-model="editDormData.description"
                                             placeholder="Description" style="height: 120px;"></textarea>
-                                        <label for="description" class="text-primary">Description</label>
-
-                                        <!-- Error Message with Icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
+                                        <label for="description">Property Description</label>
+                                        <div class="text-danger extra-small fw-bold mt-1"
                                             v-if="errors.editDormData?.description">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.description[0] }}
-                                        </span>
-                                    </div>
-
-                                    <!-- Optional Amenities Field -->
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Amenities Icon -->
-                                        <input type="text" class="form-control rounded-4 border-secondary shadow-sm"
-                                            id="Optional" v-model="editDormData.newAmenities"
-                                            placeholder="Optional Add Amenities">
-                                        <label for="Optional" class="text-secondary">(Optional) Add Amenities</label>
-                                    </div>
-                                    <span class="text-danger small" v-if="errors.editDormData?.newAmenities">
-                                        {{ errors.editDormData.newAmenities[0] }}
-                                    </span>
-
-                                    <div class="mb-2">
-                                        <button type="button" class="btn btn-outline-secondary w-100"
-                                            @click="addnewAmenity()">
-                                            <i class="fas fa-plus me-2"></i> Add Amenity
-                                        </button>
-
-
-                                    </div>
-
-                                    <div class="border rounded-4 p-2 shadow-sm bg-light">
-                                        <!-- Table Header -->
-                                        <div class="row fw-bold border-bottom py-2 text-center text-primary">
-                                            <div class="col">
-                                                <i class="fa-solid fa-list me-1"></i> Amenity
-                                            </div>
-                                            <div class="col-3">
-                                                <i class="fa-solid fa-gears me-1"></i> Actions
-                                            </div>
-                                        </div>
-
-                                        <!-- Amenities List -->
-                                        <div v-for="amenity in editDormData.amenities"
-                                            :key="amenity.pivot ? amenity.pivot.id : amenity.id"
-                                            class="row align-items-center py-2 border-bottom text-center bg-white rounded-3 my-1 shadow-sm">
-
-                                            <!-- Amenity Name -->
-                                            <div class="col">
-                                                <input type="text" readonly
-                                                    class="form-control text-center border-0 bg-transparent fw-semibold text-secondary"
-                                                    v-model="amenity.aminityName" placeholder="Amenity name" />
-                                            </div>
-
-                                            <!-- Actions -->
-                                            <div class="col-3 d-flex justify-content-center gap-2">
-                                                <button
-                                                    class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
-                                                    @click.prevent="deleteAmenity(amenity.pivot.id)">
-                                                    <i class="fa-solid fa-trash"></i>
-                                                </button>
-                                            </div>
+                                            <i class="fa-solid fa-circle-exclamation me-1"></i> {{
+                                            errors.editDormData.description[0] }}
                                         </div>
                                     </div>
                                 </div>
-                                <!-- Middle Column -->
+
                                 <div class="col-md-4">
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Email Icon -->
+                                    <h6 class="fw-bold mb-3 text-dark d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-address-book text-primary"></i> Contact & Capacity
+                                    </h6>
 
-
-                                        <input type="email" class="form-control rounded-4 border-primary shadow-sm"
-                                            id="contact_email" v-model="editDormData.contactEmail"
-                                            placeholder="Contact Email">
-                                        <label for="contact_email" class="text-primary">Contact Email</label>
-
-                                        <!-- Error message with icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
-                                            v-if="errors.editDormData?.contactEmail">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.contactEmail[0] }}
-                                        </span>
+                                    <div class="form-floating mb-3">
+                                        <input type="email"
+                                            class="form-control rounded-3 border-light-subtle shadow-none"
+                                            id="contact_email" v-model="editDormData.contactEmail" placeholder="Email">
+                                        <label for="contact_email">Contact Email</label>
                                     </div>
 
-                                    <!-- Contact Phone -->
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Phone Icon -->
-                                        <input type="tel" class="form-control  rounded-4 border-primary shadow-sm"
-                                            id="contact_phone" v-model="editDormData.contactPhone"
-                                            placeholder="Contact Phone">
-                                        <label for="contact_phone" class="text-primary">Contact Phone</label>
-
-                                        <!-- Error message with icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
-                                            v-if="errors.editDormData?.contactPhone">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.contactPhone[0] }}
-                                        </span>
-
-                                    </div>
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Phone Icon -->
-                                        <input type="tel" class="form-control  rounded-4 border-primary shadow-sm"
-                                            id="gcash number" v-model="editDormData.gcashNumber"
-                                            placeholder="Gcash number">
-                                        <label for="gcash number" class="text-primary">Gcash Number</label>
-
-                                        <!-- Error message with icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
-                                            v-if="errors.editDormData?.gcashNumber">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.gcashNumber[0] }}
-                                        </span>
-
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="form-floating mb-3">
+                                                <input type="tel"
+                                                    class="form-control rounded-3 border-light-subtle shadow-none"
+                                                    id="contact_phone" v-model="editDormData.contactPhone"
+                                                    placeholder="Phone">
+                                                <label for="contact_phone">Phone</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-floating mb-3">
+                                                <input type="tel"
+                                                    class="form-control rounded-3 border-light-subtle shadow-none"
+                                                    id="gcash" v-model="editDormData.gcashNumber" placeholder="GCash">
+                                                <label for="gcash">GCash No.</label>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Building Icon -->
-
-                                        <input type="text" class="form-control  rounded-4 border-primary shadow-sm"
-                                            id="building_type" placeholder="Enter Building Type"
-                                            v-model="editDormData.buildingType">
-                                        <label for="building_type" class="text-primary">Building Type</label>
-
-                                        <!-- Error message with icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
-                                            v-if="errors.editDormData?.buildingType">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.buildingType[0] }}
-                                        </span>
-                                    </div>
-                                    <div class="form-floating mb-2 position-relative">
-                                        <!-- Availability Icon -->
-
-
-                                        <select class="form-select  rounded-4 border-primary shadow-sm"
-                                            id="availability" v-model="editDormData.availability">
-                                            <option disabled value="">Select Availability</option>
-                                            <option value="Available">Available</option>
-                                            <option value="Not Available">Not Available</option>
-                                        </select>
-                                        <label for="availability" class="text-primary">Select Availability</label>
-
-                                        <!-- Error Message with Icon -->
-                                        <span class="text-danger small d-flex align-items-center mt-1"
-                                            v-if="errors.editDormData?.availability">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                            {{ errors.editDormData.availability[0] }}
-                                        </span>
-                                    </div>
-
-                                    <!-- Occupancy Type Field -->
-                                    <div class="form-floating mb-2 position-relative">
-                                        <select class="form-select  rounded-4 border-primary shadow-sm"
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select rounded-3 border-light-subtle shadow-none"
                                             id="occupancy_type" v-model="editDormData.occupancyType">
-                                            <option disabled value="">Select Occupancy Type</option>
                                             <option value="Male only">Male only</option>
                                             <option value="Female only">Female only</option>
-                                            <option value="Mixed (Male & Female – separate floors)">Mixed (Male & Female
-                                                – separate floors)</option>
+                                            <option value="Mixed (Male & Female – separate floors)">Mixed (Separate
+                                                Floors)</option>
                                             <option value="Mixed (Unspecified)">Mixed (Unspecified)</option>
                                         </select>
-                                        <label for="occupancy_type" class="text-primary">Occupancy Type</label>
+                                        <label for="occupancy_type">Occupancy Policy</label>
                                     </div>
-                                    <span class="text-danger mb-3" v-if="errors.editDormData?.occupancyType">{{
-                                        errors.editDormData.occupancyType[0] }}</span>
-                                    <div class="mt-3 mb-3">
-                                        <label class="fw-bold mb-2 text-primary text-center">
-                                            <i class="fa-solid fa-door-closed me-1"></i> Number of Rooms
-                                        </label>
 
-                                        <div class="d-flex align-items-center justify-content-center gap-2">
-                                            <!-- Decrease Button -->
+                                    <div class="p-3 border rounded-4 bg-light text-center mb-3 shadow-sm">
+                                        <label
+                                            class="fw-bold small text-muted mb-2 d-block text-uppercase letter-spacing-1">Available
+                                            Rooms</label>
+                                        <div class="d-flex align-items-center justify-content-center gap-3">
                                             <button type="button"
-                                                class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center"
-                                                style="width: 40px; height: 40px;" @click="updatedecreamnentRooms()">
-                                                <i class="fa-solid fa-minus"></i>
+                                                class="btn btn-white border rounded-circle shadow-sm icon-btn"
+                                                @click="updatedecreamnentRooms()">
+                                                <i class="fa-solid fa-minus text-danger"></i>
                                             </button>
-
-                                            <!-- Room Count Input -->
-                                            <input type="text"
-                                                class="form-control text-center fw-bold rounded-4 border-primary shadow-sm"
-                                                id="total_rooms" placeholder="0" v-model="editDormData.totalRooms"
-                                                readonly style="max-width: 300px;">
-
-                                            <!-- Increase Button -->
+                                            <span class="fs-4 fw-bold text-dark mx-2">{{ editDormData.totalRooms
+                                                }}</span>
                                             <button type="button"
-                                                class="btn btn-outline-success rounded-circle d-flex align-items-center justify-content-center"
-                                                style="width: 40px; height: 40px;" @click="updateincreamentRooms()">
-                                                <i class="fa-solid fa-plus"></i>
+                                                class="btn btn-white border rounded-circle shadow-sm icon-btn"
+                                                @click="updateincreamentRooms()">
+                                                <i class="fa-solid fa-plus text-success"></i>
                                             </button>
                                         </div>
-                                    </div>
-                                    <div class="mb-2">
-                                        <button type="button" @click="updateImages()"
-                                            class="btn btn-outline-dark w-100">
-                                            <i class="bi bi-image me-2"></i> Update Images
-                                        </button>
-                                    </div>
-                                    <div class="d-grid gap-2 mt-3">
-
-                                        <button type="submit" class="btn btn-outline-success w-100">
-                                            <i class="fas fa-edit me-2"></i> Update Dorm
-                                        </button>
                                     </div>
                                 </div>
-                                <!-- Right Column -->
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-2 position-relative">
-                                        <input type="text" class="form-control rounded-4 border-secondary shadow-sm"
-                                            id="Optional" v-model="newrules"
-                                            placeholder="Optional Add Rules and Policies">
-                                        <label for="Optional" class="text-secondary">(Optional) Add Rules and
-                                            Policies</label>
-                                    </div>
-                                    <button class="btn btn-outline-primary w-100" type="button" @click="addNewRule()"><i
-                                            class="fas fa-plus me-2"></i>Add Rule</button>
-                                    <span class="text-danger small d-flex align-items-center mt-1"
-                                        v-if="errors.newrules">
-                                        <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                        {{ errors.newrules[0] }}
-                                    </span>
-                                    <div class="border rounded-4 p-3 shadow-sm bg-light">
-                                        <!-- Header -->
-                                        <div class="row fw-bold border-bottom py-2 text-center bg-white rounded-top">
-                                            <div class="col">
-                                                <i class="fa-solid fa-scroll me-2"></i>Rules and Policies
-                                            </div>
-                                            <div class="col-3">
-                                                Actions
-                                            </div>
-                                        </div>
 
-                                        <!-- List -->
-                                        <div v-for="rule in editDormData.rules_and_policy"
-                                            :key="rule.pivot ? rule.pivot.id : rule.id"
-                                            class="row align-items-center py-2 border-bottom text-center bg-white rounded mb-2 shadow-sm">
-                                            <div class="col">
-                                                <input type="text" readonly
-                                                    class="form-control text-center bg-light border-0 fw-semibold text-secondary"
-                                                    v-model="rule.rulesName" placeholder="Rule name" />
-                                            </div>
-                                            <div class="col-3 d-flex justify-content-center gap-2">
-                                                <button
-                                                    class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
-                                                    type="button"
-                                                    @click.prevent="deleteRulesAndPolicies(rule.pivot.id)">
-                                                    <i class="fa-solid fa-trash"></i>
+                                <div class="col-md-4">
+                                    <h6 class="fw-bold mb-3 text-dark d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-list-check text-primary"></i> Features & Rules
+                                    </h6>
+
+                                    <div class="accordion" id="dynamicLists">
+                                        <div class="card border rounded-4 mb-3 shadow-sm overflow-hidden">
+                                            <div
+                                                class="card-header bg-white border-0 py-3 px-3 d-flex justify-content-between align-items-center">
+                                                <span class="fw-bold small text-dark"><i
+                                                        class="fa-solid fa-wifi me-2"></i>Amenities</span>
+                                                <button type="button"
+                                                    class="btn btn-sm btn-primary-subtle rounded-pill px-3 py-1"
+                                                    @click="addnewAmenity()">
+                                                    <i class="fa-solid fa-plus me-1"></i> Add
                                                 </button>
                                             </div>
+                                            <div class="card-body p-2 pt-0 max-height-list">
+                                                <div v-for="amenity in editDormData.amenities" :key="amenity.id"
+                                                    class="d-flex align-items-center justify-content-between p-2 mb-2 bg-light rounded-3 animate-in">
+                                                    <span class="small fw-medium text-secondary truncate-text px-2">{{
+                                                        amenity.aminityName }}</span>
+                                                    <button class="btn btn-link text-danger p-0 px-2"
+                                                        @click.prevent="deleteAmenity(amenity.pivot.id)">
+                                                        <i class="fa-solid fa-trash-can small"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card border rounded-4 shadow-sm overflow-hidden">
+                                            <div
+                                                class="card-header bg-white border-0 py-3 px-3 d-flex justify-content-between align-items-center">
+                                                <span class="fw-bold small text-dark"><i
+                                                        class="fa-solid fa-gavel me-2"></i>Rules</span>
+                                                <button type="button"
+                                                    class="btn btn-sm btn-primary-subtle rounded-pill px-3 py-1"
+                                                    @click="addNewRule()">
+                                                    <i class="fa-solid fa-plus me-1"></i> Add
+                                                </button>
+                                            </div>
+                                            <div class="card-body p-2 pt-0 max-height-list">
+                                                <div v-for="rule in editDormData.rules_and_policy" :key="rule.id"
+                                                    class="d-flex align-items-center justify-content-between p-2 mb-2 bg-light rounded-3 animate-in">
+                                                    <span class="small fw-medium text-secondary truncate-text px-2">{{
+                                                        rule.rulesName }}</span>
+                                                    <button class="btn btn-link text-danger p-0 px-2"
+                                                        @click.prevent="deleteRulesAndPolicies(rule.pivot.id)">
+                                                        <i class="fa-solid fa-trash-can small"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
-                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="modal-footer border-0 bg-light p-4 d-flex justify-content-between align-items-center">
+                            <button type="button" @click="updateImages()"
+                                class="btn btn-dark rounded-3 px-4 shadow-sm fw-bold">
+                                <i class="bi bi-images me-2"></i> Manage Photos
+                            </button>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-white border px-4 rounded-3 fw-bold shadow-sm"
+                                    @click="VisibleUpdateModal = false">Cancel</button>
+                                <button type="submit" class="btn btn-primary px-5 rounded-3 fw-bold shadow-sm">Save
+                                    Changes</button>
                             </div>
                         </div>
                     </form>
@@ -771,16 +744,50 @@
 
         <!-- Update Map View -->
         <div v-if="UpdateVisibleMap" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);" @click.self="UpdateVisibleMap = false">
+            style="background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(6px);"
+            @click.self="UpdateVisibleMap = false">
             <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Update Dorm Location</h5>
-                        <button type="button" class="btn-close" @click="UpdateVisibleMap = false"
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+                    <div class="modal-header border-0 bg-white pt-4 px-4 pb-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-success-subtle p-2 rounded-3 text-success">
+                                <i class="fa-solid fa-map-location-dot fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Pin Dorm Location</h5>
+                                <p class="text-muted small mb-0">Drag the marker or click to set the exact coordinates
+                                </p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close shadow-none" @click="UpdateVisibleMap = false"
                             aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
-                        <div id="map" style="height: 400px; width: 100%; border-radius: 8px;"></div>
+
+                    <div class="modal-body p-4 bg-white">
+                        <div class="position-relative">
+                            <div id="map" class="shadow-sm border border-light-subtle"
+                                style="height: 450px; width: 100%; border-radius: 16px; z-index: 1;">
+                            </div>
+
+                            <div class="position-absolute top-0 start-0 m-3" style="z-index: 1000;">
+                                <span
+                                    class="badge bg-white text-dark shadow-sm border py-2 px-3 rounded-pill fw-medium">
+                                    <i class="fa-solid fa-crosshairs text-primary me-1"></i> Precise Location Mode
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                <i class="fa-solid fa-circle-info me-1"></i> This will automatically update the address
+                                text field.
+                            </div>
+                            <button type="button" class="btn btn-primary rounded-3 px-5 fw-bold shadow-sm"
+                                @click="UpdateVisibleMap = false">
+                                Confirm Location
+                            </button>
+                        </div>
                     </div>
 
                 </div>
@@ -788,494 +795,532 @@
         </div>
         <!-- Display Data Modal -->
         <div v-if="VisibleDisplayDataModal" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);" @click.self="VisibleDisplayDataModal = false">
+            style="background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px);"
+            @click.self="VisibleDisplayDataModal = false">
             <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg rounded-4">
-                    <!-- Modal Header -->
-                    <div class="modal-header b text-dark rounded-top-4">
-                        <h5 class="modal-title" id="tenantModalLabel">Dormitory Information</h5>
-                        <button type="button" class="btn-close btn-close-dark" @click="VisibleDisplayDataModal = false"
-                            aria-label="Close"></button>
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+                    <div class="modal-header border-0 bg-white pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-info-subtle p-2 rounded-3 text-info">
+                                <i class="fa-solid fa-circle-info fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0" id="tenantModalLabel">Dormitory Profile
+                                </h5>
+                                <p class="text-muted small mb-0">Detailed overview of property assets and feedback</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close shadow-none"
+                            @click="VisibleDisplayDataModal = false"></button>
                     </div>
 
-                    <!-- Modal Body -->
-                    <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 1.5rem;">
-                        <div class="mb-3 text-center">
-                            <img :src="currentMainImage" class="img-fluid rounded shadow-sm"
-                                style="max-height: 300px; object-fit: cover; width: auto;" alt="Main Image">
-                        </div>
+                    <div class="modal-body p-4" style="max-height: 80vh; overflow-y: auto;">
+                        <div class="container-fluid">
 
-                        <!-- Images Section -->
-                        <div class="d-flex gap-3 justify-content-center">
-                            <img v-if="selectedDorm?.images?.mainImage" :src="selectedDorm.images.mainImage"
-                                class="img-thumbnail shadow-sm"
-                                style="width: 120px; height: 80px; object-fit: cover; cursor: pointer;"
-                                @click="changeMainImage(selectedDorm.images.mainImage)" alt="Thumbnail 1">
-
-                            <img v-if="selectedDorm?.images?.secondaryImage" :src="selectedDorm.images.secondaryImage"
-                                class="img-thumbnail shadow-sm"
-                                style="width: 120px; height: 80px; object-fit: cover; cursor: pointer;"
-                                @click="changeMainImage(selectedDorm.images.secondaryImage)" alt="Thumbnail 2">
-
-                            <img v-if="selectedDorm?.images?.thirdImage" :src="selectedDorm.images.thirdImage"
-                                class="img-thumbnail shadow-sm"
-                                style="width: 120px; height: 80px; object-fit: cover; cursor: pointer;"
-                                @click="changeMainImage(selectedDorm.images.thirdImage)" alt="Thumbnail 3">
-                        </div>
-                        <!-- Dorm Info Section -->
-                        <div class="row g-4 mt-3">
-
-                            <!-- Left Column -->
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Dorm Name</h6>
-                                        <p class="mb-0 text-secondary">{{ selectedDorm?.dormName }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Address</h6>
-                                        <p class="mb-0 text-secondary" style="max-height: 100px; overflow-y: auto;">
-                                            {{ selectedDorm?.address }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Contact Email</h6>
-                                        <p class="mb-0 text-secondary">{{ selectedDorm?.contactEmail }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Description</h6>
-                                        <p class="mb-0 text-secondary">{{ selectedDorm?.description }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-2">Amenities</h6>
-                                        <div class="d-flex flex-wrap gap-2">
-                                            <span v-for="amenity in selectedDorm?.amenities" :key="amenity.id"
-                                                class="badge rounded-pill bg-gradient px-3 py-2 shadow-sm"
-                                                style="background:black; font-size: 0.85rem;">
-                                                {{ amenity.aminityName }}
-                                            </span>
+                            <div class="row g-4 mb-5">
+                                <div class="col-lg-7">
+                                    <div class="position-relative rounded-4 overflow-hidden shadow-sm bg-light"
+                                        style="height: 400px;">
+                                        <img :src="currentMainImage" class="w-100 h-100" style="object-fit: cover;"
+                                            alt="Main View">
+                                        <div
+                                            class="position-absolute bottom-0 start-0 w-100 p-3 bg-gradient-dark text-white">
+                                            <h4 class="fw-bold mb-0">{{ selectedDorm?.dormName }}</h4>
+                                            <small class="opacity-75"><i class="fa-solid fa-location-dot me-1"></i> {{
+                                                selectedDorm?.address }}</small>
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-lg-5">
+                                    <div class="d-flex flex-column h-100 gap-3">
+                                        <h6 class="fw-bold text-uppercase small text-muted ls-wide">Gallery Preview</h6>
+                                        <div class="row g-2">
+                                            <div v-if="selectedDorm?.images?.mainImage" class="col-4">
+                                                <img :src="selectedDorm.images.mainImage"
+                                                    @click="changeMainImage(selectedDorm.images.mainImage)"
+                                                    class="img-fluid rounded-3 cursor-pointer hover-opacity border shadow-sm"
+                                                    style="height: 80px; width: 100%; object-fit: cover;">
+                                            </div>
+                                            <div v-if="selectedDorm?.images?.secondaryImage" class="col-4">
+                                                <img :src="selectedDorm.images.secondaryImage"
+                                                    @click="changeMainImage(selectedDorm.images.secondaryImage)"
+                                                    class="img-fluid rounded-3 cursor-pointer hover-opacity border shadow-sm"
+                                                    style="height: 80px; width: 100%; object-fit: cover;">
+                                            </div>
+                                            <div v-if="selectedDorm?.images?.thirdImage" class="col-4">
+                                                <img :src="selectedDorm.images.thirdImage"
+                                                    @click="changeMainImage(selectedDorm.images.thirdImage)"
+                                                    class="img-fluid rounded-3 cursor-pointer hover-opacity border shadow-sm"
+                                                    style="height: 80px; width: 100%; object-fit: cover;">
+                                            </div>
+                                        </div>
 
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-2">Rules & Policies</h6>
-                                        <div class="d-flex flex-wrap gap-2">
-                                            <span v-for="rule in selectedDorm?.rules_and_policy" :key="rule.id"
-                                                class="badge rounded-pill bg-gradient px-3 py-2 shadow-sm"
-                                                style="background: black; font-size: 0.85rem;">
-                                                {{ rule.rulesName }}
-                                            </span>
+                                        <div class="card border-0 bg-light rounded-4 p-3 mt-auto">
+                                            <div class="row text-center">
+                                                <div class="col-6 border-end">
+                                                    <p class="text-muted small mb-1">Total Rooms</p>
+                                                    <h5 class="fw-bold mb-0 text-primary">{{ selectedDorm?.totalRooms }}
+                                                    </h5>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="text-muted small mb-1">Reviews</p>
+                                                    <h5 class="fw-bold mb-0 text-primary">{{ totalReviews }}</h5>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Right Column -->
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Contact Phone</h6>
-                                        <p class="mb-0 text-secondary">{{ selectedDorm?.contactPhone }}</p>
-                                    </div>
-                                </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                                        <div class="card-body p-4">
+                                            <h6 class="fw-bold mb-4 border-bottom pb-2 text-primary">Essential Details
+                                            </h6>
 
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Total Rooms</h6>
-                                        <p class="mb-0 text-secondary fw-semibold">{{ selectedDorm?.totalRooms }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Registration Date</h6>
-                                        <p class="mb-0 text-secondary">{{ formatDate(selectedDorm?.created_at) }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Occupancy Type</h6>
-                                        <p class="mb-0 text-secondary" style="max-height: 120px; overflow-y: auto;">
-                                            {{ selectedDorm?.occupancyType }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-body rounded-4" style="border:2px solid #4edce2;">
-                                        <h6 class="fw-bold text-primary mb-1">Building Type</h6>
-                                        <p class="mb-0 text-secondary" style="max-height: 120px; overflow-y: auto;">
-                                            {{ selectedDorm?.buildingType }}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="card border-0 shadow-sm mt-3 mb-3">
-                                    <div class="card-body rounded-4 p-3"
-                                        style="border:2px solid #4edce2; background: linear-gradient(135deg, #e0f7f9, #ffffff);">
-
-                                        <div class="d-flex align-items-center">
-                                            <!-- GCash Icon -->
-                                            <div class="me-3 p-2 bg-primary bg-opacity-10 rounded-circle">
-                                                <i class="bi bi-wallet2 text-primary fs-4"></i>
+                                            <div class="mb-4">
+                                                <label class="text-muted small d-block mb-1">Description</label>
+                                                <p class="text-dark">{{ selectedDorm?.description || 'No description provided.' }}</p>
                                             </div>
 
-                                            <!-- Text Section -->
-                                            <div>
-                                                <h6 class="fw-bold text-primary mb-1">GCash Number</h6>
-                                                <p class="mb-0 text-dark fw-semibold fs-5">
-                                                    {{ selectedDorm?.gcashNumber }}
-                                                </p>
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <label class="text-muted small d-block mb-1">Occupancy</label>
+                                                    <span
+                                                        class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill">{{
+                                                        selectedDorm?.occupancyType }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="text-muted small d-block mb-1">Building</label>
+                                                    <span
+                                                        class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill">{{
+                                                        selectedDorm?.buildingType }}</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-4">
+                                                <label class="text-muted small d-block mb-2">Amenities</label>
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <span v-for="amenity in selectedDorm?.amenities" :key="amenity.id"
+                                                        class="badge bg-white border text-dark fw-normal px-3 py-2 rounded-3 shadow-sm">
+                                                        <i class="fa-solid fa-check text-success me-1"></i> {{
+                                                        amenity.aminityName }}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                                        <div class="card-body p-4">
+                                            <h6 class="fw-bold mb-4 border-bottom pb-2 text-primary">Contact & Payment
+                                            </h6>
 
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="bg-primary-subtle p-2 rounded-3 text-primary me-3">
+                                                    <i class="fa-solid fa-envelope"></i>
+                                                </div>
+                                                <div>
+                                                    <small class="text-muted d-block">Email Address</small>
+                                                    <span class="fw-medium text-dark">{{ selectedDorm?.contactEmail
+                                                        }}</span>
+                                                </div>
+                                            </div>
 
-                            </div>
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="bg-primary-subtle p-2 rounded-3 text-primary me-3">
+                                                    <i class="fa-solid fa-phone"></i>
+                                                </div>
+                                                <div>
+                                                    <small class="text-muted d-block">Phone Number</small>
+                                                    <span class="fw-medium text-dark">{{ selectedDorm?.contactPhone
+                                                        }}</span>
+                                                </div>
+                                            </div>
 
-                        </div>
-                        <div class="card shadow-sm p-3 mb-4 border-0" @click="showReviews = !showReviews"
-                            style="cursor:pointer;">
-                            <div class="d-flex align-items-center">
-                                <div class="me-3">
-                                    <i class="bi bi-chat-left-text-fill text-primary fs-2"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold text-primary mb-1">Review & Feedback</h6>
-                                    <p class="mb-0 text-dark fw-semibold fs-5">
-                                        {{ totalReviews }} Reviews
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Reviews Section -->
-                        <div v-if="showReviews" class="card shadow-sm p-3 mb-4 border-0">
-                            <div v-for="review in reviews" :key="review.id"
-                                class="d-flex mb-3 align-items-start gap-3 p-3 rounded-3 shadow-sm"
-                                style="background-color: #f9f9f9; border-left: 4px solid #3498db;">
-
-                                <!-- Profile Image -->
-                                <img v-if="review.profileImage" :src="review.profileImage" class="rounded-circle"
-                                    style="width:50px; height:50px; object-fit:cover;">
-
-                                <div class="flex-fill">
-                                    <!-- Name & Stars -->
-                                    <div class="d-flex align-items-center justify-content-between">
-                                        <span class="fw-bold">{{ review.firstname }} {{ review.lastname }}</span>
-                                        <small class="text-muted">{{ review.created_at }}</small>
+                                            <div
+                                                class="bg-light rounded-4 p-3 d-flex align-items-center justify-content-between">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-primary p-2 rounded-3 text-white me-3">
+                                                        <i class="fa-solid fa-wallet"></i>
+                                                    </div>
+                                                    <h6 class="fw-bold mb-0">GCash Number</h6>
+                                                </div>
+                                                <span class="fs-5 fw-bold text-primary">{{ selectedDorm?.gcashNumber
+                                                    }}</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="text-warning mb-1">{{ review.stars }}</div>
 
-                                    <!-- Comment -->
-                                    <p class="text-muted mb-0">{{ review.comment }}</p>
+                                    <div class="card border-0 shadow-sm rounded-4">
+                                        <div class="card-body p-4">
+                                            <h6 class="fw-bold mb-3 text-primary">Rules & Policies</h6>
+                                            <ul class="list-unstyled mb-0">
+                                                <li v-for="rule in selectedDorm?.rules_and_policy" :key="rule.id"
+                                                    class="mb-2 d-flex align-items-start">
+                                                    <i class="fa-solid fa-circle-info text-warning mt-1 me-2"></i>
+                                                    <span class="text-secondary">{{ rule.rulesName }}</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+
+                            <div class="mt-5">
+                                <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3"
+                                    @click="showReviews = !showReviews" style="cursor:pointer;">
+                                    <h5 class="fw-bold mb-0">
+                                        <i class="fa-solid fa-star text-warning me-2"></i> Tenant Reviews
+                                        <span class="badge bg-light text-primary ms-2">{{ totalReviews }}</span>
+                                    </h5>
+                                    <i class="fa-solid" :class="showReviews ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                </div>
+
+                                <div v-if="showReviews" class="row g-3 fade-in">
+                                    <div v-for="review in reviews" :key="review.id" class="col-12">
+                                        <div class="card border-0 bg-light-subtle rounded-4 p-4 shadow-sm">
+                                            <div class="d-flex gap-3">
+                                                <img v-if="review.profileImage" :src="review.profileImage"
+                                                    class="rounded-circle shadow-sm"
+                                                    style="width:55px; height:55px; object-fit:cover; border: 3px solid white;">
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <div>
+                                                            <h6 class="fw-bold mb-0">{{ review.firstname }} {{
+                                                                review.lastname }}</h6>
+                                                            <div class="text-warning small my-1">
+                                                                <i class="fa-solid fa-star" v-for="n in 5" :key="n"
+                                                                    :class="n <= review.stars ? 'text-warning' : 'text-muted opacity-25'"></i>
+                                                            </div>
+                                                        </div>
+                                                        <small class="text-muted">{{ review.created_at }}</small>
+                                                    </div>
+                                                    <p class="text-secondary mt-2 mb-0 italic">"{{ review.comment }}"
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         <div v-if="VisibleImagePostModal" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);">
+            style="background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px);">
             <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content shadow-lg rounded-4 overflow-hidden">
-                    <!-- Header -->
-                    <div class="modal-header text-black">
-                        <h5 class="modal-title">Upload Images</h5>
-                        <button type="button" class="btn-close" @click="VisibleImagePostModal = false"></button>
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+                    <div class="modal-header border-0 bg-white pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary-subtle p-2 rounded-3 text-primary">
+                                <i class="fa-solid fa-images fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Upload Dormitory Gallery</h5>
+                                <p class="text-muted small mb-0">Step {{ currentStep + 1 }} of {{ steps.length }}</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close shadow-none"
+                            @click="VisibleImagePostModal = false"></button>
                     </div>
 
-                    <!-- Body -->
-                    <div class="modal-body bg-white">
+                    <div class="modal-body bg-white p-4">
                         <div class="container mx-auto">
 
-                            <div class="nav-pills w-100 ">
-                                <ul class="nav mb-3 justify-content-center flex-wrap">
-                                    <li class="" v-for="(step, index) in steps" :key="index">
-                                        <button class="btn btn-primary m-2" :class="{ active: currentStep === index }"
+                            <div class="nav-pills w-100 mb-4">
+                                <ul class="nav justify-content-center gap-2">
+                                    <li v-for="(step, index) in steps" :key="index">
+                                        <button class="btn px-4 py-2 rounded-pill fw-medium transition-all"
+                                            :class="currentStep === index ? 'btn-primary shadow' : 'btn-light text-muted border'"
                                             :disabled="index > currentStep">
-                                            {{ step }}
+                                            <span class="me-2 opacity-75">{{ index + 1 }}.</span> {{ step }}
                                         </button>
                                     </li>
                                 </ul>
                             </div>
-                            <!-- Step 0: Room Image Upload -->
-                            <div v-if="currentStep === 0">
-                                <div class="border border-secondary rounded-3 p-4 mb-3 text-center bg-light hover-shadow"
-                                    style="cursor: pointer; transition: all 0.3s;" @click="triggerRoomImage1">
 
-                                    <!-- Hidden File Input -->
+                            <div v-if="currentStep === 0" class="fade-in">
+                                <div class="border-2 border-dashed border-secondary-subtle rounded-4 p-5 mb-3 text-center bg-light-subtle shadow-sm"
+                                    style="cursor: pointer; transition: transform 0.2s;"
+                                    onmouseover="this.style.transform='translateY(-2px)'"
+                                    onmouseout="this.style.transform='translateY(0)'" @click="triggerRoomImage1">
+
                                     <input ref="RoomsImages1Input" class="d-none" type="file" accept="image/*"
                                         @change="handleroomImage1" />
 
-                                    <!-- Icon + Text -->
-                                    <div class="d-flex flex-column align-items-center justify-content-center">
-                                        <i class="fa-solid fa-image fa-2x text-secondary mb-2"></i>
-                                        <h5 class="text-secondary mb-1">Click to Upload Dorm Main Image</h5>
-                                        <small class="text-muted">JPG, PNG or GIF – Max 5MB</small>
+                                    <div class="py-3">
+                                        <div class="mb-3 text-primary opacity-50">
+                                            <i class="fa-solid fa-cloud-arrow-up fa-3x"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-1">Upload Main Dorm Image</h5>
+                                        <p class="text-muted small">JPG, PNG or GIF – Max 5MB</p>
                                     </div>
                                 </div>
-                                <p v-if="errors.roomImage1File" class="text-danger text-center">{{
+                                <p v-if="errors.roomImage1File" class="text-danger text-center small fw-bold">{{
                                     errors.roomImage1File[0] }}</p>
-                                <!-- Image Preview -->
-                                <div v-if="roomImage1Preview" class="text-center mb-3">
-                                    <img :src="roomImage1Preview" alt="Uploaded Room Image"
-                                        class="img-fluid rounded mb-2" style="max-height: 250px;" />
-                                    <div>
-                                        <button type="button" @click="removeRoomImages1" class="btn btn-danger mt-3">
-                                            Remove Uploaded Image
+
+                                <div v-if="roomImage1Preview"
+                                    class="card border-0 shadow-sm rounded-4 overflow-hidden mx-auto mb-3"
+                                    style="max-width: 500px;">
+                                    <img :src="roomImage1Preview" class="card-img-top"
+                                        style="max-height: 300px; object-fit: cover;" />
+                                    <div class="card-body bg-white text-center">
+                                        <button type="button" @click="removeRoomImages1"
+                                            class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Remove Image
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Step 1: Room Image 2 Upload -->
-                            <div v-if="currentStep === 1">
-                                <div class="border border-secondary rounded-3 p-4 mb-3 text-center bg-light hover-shadow"
-                                    style="cursor: pointer; transition: all 0.3s;" @click="triggerRoomImage2">
+                            <div v-if="currentStep === 1" class="fade-in">
+                                <div class="border-2 border-dashed border-secondary-subtle rounded-4 p-5 mb-3 text-center bg-light-subtle shadow-sm"
+                                    style="cursor: pointer;" @click="triggerRoomImage2">
 
-                                    <!-- Hidden File Input -->
                                     <input ref="RoomsImages2Input" class="d-none" type="file" accept="image/*"
                                         @change="handleroomImage2" />
 
-                                    <!-- Icon + Text -->
-                                    <div class="d-flex flex-column align-items-center justify-content-center">
-                                        <i class="fa-solid fa-image fa-2x text-secondary mb-2"></i>
-                                        <h5 class="text-secondary mb-1">Click to Upload Dorm Room Image 2</h5>
-                                        <small class="text-muted">JPG, PNG or GIF – Max 5MB</small>
+                                    <div class="py-3">
+                                        <div class="mb-3 text-primary opacity-50">
+                                            <i class="fa-solid fa-camera-retro fa-3x"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-1">Upload Room Image 2</h5>
+                                        <p class="text-muted small">Showcase the living space or amenities</p>
                                     </div>
                                 </div>
-                                <p v-if="errors.roomImage2File" class="text-danger text-center">{{
+                                <p v-if="errors.roomImage2File" class="text-danger text-center small fw-bold">{{
                                     errors.roomImage2File[0] }}</p>
 
-
-                                <!-- Image Preview -->
-                                <div v-if="roomImage2Preview" class="text-center mb-3">
-                                    <img :src="roomImage2Preview" alt="Uploaded Room Image"
-                                        class="img-fluid rounded mb-2" style="max-height: 250px;" />
-                                    <div>
-                                        <button type="button" @click="removeRoomImages2" class="btn btn-danger mt-3">
-                                            Remove Uploaded Image
+                                <div v-if="roomImage2Preview"
+                                    class="card border-0 shadow-sm rounded-4 overflow-hidden mx-auto mb-3"
+                                    style="max-width: 500px;">
+                                    <img :src="roomImage2Preview" class="card-img-top"
+                                        style="max-height: 300px; object-fit: cover;" />
+                                    <div class="card-body bg-white text-center">
+                                        <button type="button" @click="removeRoomImages2"
+                                            class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Remove Image
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Step 2: Room Image 3 Upload -->
-                            <div v-if="currentStep === 2">
-                                <div class="border border-secondary rounded-3 p-4 mb-3 text-center bg-light hover-shadow"
-                                    style="cursor: pointer; transition: all 0.3s;" @click="triggerRoomImage3">
+                            <div v-if="currentStep === 2" class="fade-in">
+                                <div class="border-2 border-dashed border-secondary-subtle rounded-4 p-5 mb-3 text-center bg-light-subtle shadow-sm"
+                                    style="cursor: pointer;" @click="triggerRoomImage3">
 
-                                    <!-- Hidden file input -->
                                     <input ref="RoomsImages3Input" class="d-none" type="file" accept="image/*"
                                         @change="handleroomImage3" />
 
-                                    <!-- Icon and Text -->
-                                    <div class="d-flex flex-column align-items-center justify-content-center">
-                                        <i class="fa-solid fa-image fa-2x text-secondary mb-2"></i>
-                                        <h5 class="text-secondary mb-1">Click to Upload Dorm Room Image 3</h5>
-                                        <small class="text-muted">JPG, PNG or GIF – Max 5MB</small>
+                                    <div class="py-3">
+                                        <div class="mb-3 text-primary opacity-50">
+                                            <i class="fa-solid fa-expand fa-3x"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-1">Upload Room Image 3</h5>
+                                        <p class="text-muted small">Add a final view of the dormitory</p>
                                     </div>
                                 </div>
-                                <p v-if="errors.roomImage3File" class="text-danger text-center">{{
+                                <p v-if="errors.roomImage3File" class="text-danger text-center small fw-bold">{{
                                     errors.roomImage3File[0] }}</p>
 
-                                <!-- Image Preview -->
-                                <div v-if="roomImage3Preview" class="text-center mb-3">
-                                    <img :src="roomImage3Preview" alt="Uploaded Room Image"
-                                        class="img-fluid rounded mb-2" style="max-height: 250px;" />
-                                    <div>
-                                        <button type="button" @click="removeRoomImages3" class="btn btn-danger">
-                                            Remove Uploaded Image
+                                <div v-if="roomImage3Preview"
+                                    class="card border-0 shadow-sm rounded-4 overflow-hidden mx-auto mb-3"
+                                    style="max-width: 500px;">
+                                    <img :src="roomImage3Preview" class="card-img-top"
+                                        style="max-height: 300px; object-fit: cover;" />
+                                    <div class="card-body bg-white text-center">
+                                        <button type="button" @click="removeRoomImages3"
+                                            class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Remove Image
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="d-flex justify-content-between mt-4  text-create">
-                                <button type="button" class="btn btn-outline-secondary" @click="prevStep"
+                            <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                                <button type="button" class="btn btn-light fw-bold text-muted px-4" @click="prevStep"
                                     :disabled="currentStep === 0">
-                                    Previous
+                                    <i class="fa-solid fa-chevron-left me-2"></i> Previous
                                 </button>
-                                <button type="button" class="btn btn-outline-success" @click="nextStep"
-                                    :disabled="currentStep === steps.length - 1">
-                                    Next
+
+                                <div v-if="currentStep === steps.length - 1" class="text-center">
+                                    <button class="btn btn-success px-5 fw-bold shadow-sm rounded-3"
+                                        @click="AddnewDorm">
+                                        Submit All Details <i class="fa-solid fa-check-circle ms-2"></i>
+                                    </button>
+                                </div>
+
+                                <button v-else type="button" class="btn btn-primary px-5 fw-bold shadow-sm rounded-3"
+                                    @click="nextStep" :disabled="currentStep === steps.length - 1">
+                                    Next <i class="fa-solid fa-chevron-right ms-2"></i>
                                 </button>
                             </div>
-                            <div v-if="currentStep === steps.length - 1" class="mt-3 text-center">
-                                <button class="btn btn-outline-success mb-2" @click="AddnewDorm">
-                                    Submit Dorm Details
-                                </button>
-                            </div>
-                            <!-- Image Grid -->
+
                         </div>
                     </div>
-                    <!-- Footer -->
                 </div>
             </div>
         </div>
         <!--Update Images-->
         <div v-if="VisibleUpdateImagePostModal" class="modal fade show d-block w-100" tabindex="-1"
-            style="background-color: rgba(0,0,0,0.5);">
+            style="background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px);">
             <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content shadow-lg rounded-4 overflow-hidden">
-                    <!-- Header -->
-                    <div class="modal-header  text-black">
-                        <h5 class="modal-title">Update Images</h5>
-                        <button type="button" class="btn-close" @click="VisibleUpdateImagePostModal = false"></button>
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+                    <div class="modal-header border-0 bg-white pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-warning-subtle p-2 rounded-3 text-warning">
+                                <i class="fa-solid fa-pen-to-square fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Update Dormitory Photos</h5>
+                                <p class="text-muted small mb-0">Modifying step {{ editcurrentStep + 1 }} of {{
+                                    steps.length }}</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close shadow-none"
+                            @click="VisibleUpdateImagePostModal = false"></button>
                     </div>
 
-                    <!-- Body -->
-                    <div class="modal-body bg-white">
+                    <div class="modal-body bg-white p-4">
                         <div class="container mx-auto">
-                            <div class="nav-pills w-100 ">
-                                <ul class="nav mb-3 justify-content-center flex-wrap">
-                                    <li class="" v-for="(step, index) in steps" :key="index">
-                                        <button class="btn btn-primary m-2"
-                                            :class="{ active: editcurrentStep === index }"
+
+                            <div class="nav-pills w-100 mb-4">
+                                <ul class="nav justify-content-center gap-2">
+                                    <li v-for="(step, index) in steps" :key="index">
+                                        <button class="btn px-4 py-2 rounded-pill fw-medium transition-all"
+                                            :class="editcurrentStep === index ? 'btn-primary shadow' : 'btn-light text-muted border'"
                                             :disabled="index > editcurrentStep">
-                                            {{ step }}
+                                            <span class="me-1 opacity-75">{{ index + 1 }}.</span> {{ step }}
                                         </button>
                                     </li>
                                 </ul>
                             </div>
-                            <div v-if="editcurrentStep === 0">
-                                <div class="border border-secondary rounded-3 p-4 mb-3 text-center"
-                                    style="cursor: pointer;" @click="edittriggerRoomImage1">
+
+                            <div v-if="editcurrentStep === 0" class="fade-in">
+                                <div class="border-2 border-dashed border-secondary-subtle rounded-4 p-5 mb-4 text-center bg-light-subtle shadow-sm-hover"
+                                    style="cursor: pointer; transition: all 0.2s;" @click="edittriggerRoomImage1">
 
                                     <input ref="editRoomsImages1Input" class="d-none" type="file" accept="image/*"
                                         @change="edithandleroomImage1" />
 
-                                    <!-- Icon + Text -->
-                                    <div class="d-flex flex-column align-items-center text-center mb-3">
-                                        <h5 class="text-secondary mt-2">Update Main Room Image</h5>
-                                        <small class="text-muted">Click here to choose a new photo from your
-                                            device</small>
+                                    <div class="py-2">
+                                        <i class="fa-solid fa-cloud-arrow-up fa-3x text-primary opacity-50 mb-3"></i>
+                                        <h5 class="fw-bold text-dark mb-1">Update Main Room Image</h5>
+                                        <p class="text-muted small mb-0">Click to browse or drag and drop a new file</p>
                                     </div>
                                 </div>
 
-
-                                <!-- Image Preview -->
                                 <div v-if="editDormData.roomImage1Preview || editDormData.roomImage1"
-                                    class="text-center mb-3">
-                                    <img :src="editDormData.roomImage1Preview || editDormData.roomImage1"
-                                        alt="Uploaded Room Image" class="img-fluid rounded mb-2"
-                                        style="max-height: 250px;" />
-                                    <div class="mt-2">
-                                        <button type="button" @click="editremoveRoomImages1"
-                                            class="btn btn-danger btn-sm">
-                                            Remove Image
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div v-if="editcurrentStep === 1">
-                                <div class="border border-secondary rounded-3 p-4 mb-3 text-center"
-                                    style="cursor: pointer;" @click="edittriggerRoomImage2">
-
-                                    <input ref="editRoomsImages2Input" class="d-none" type="file" accept="image/*"
-                                        @change="edithandleroomImage2" />
-
-                                    <!-- Icon + Text -->
-                                    <div class="d-flex flex-column align-items-center text-center mb-3">
-                                        <h5 class="text-secondary mt-2">Update Secondary Room Image</h5>
-                                        <small class="text-muted">Click here to select a new photo from your
-                                            device</small>
-                                    </div>
-                                </div>
-
-
-                                <!-- Image Preview -->
-                                <div v-if="editDormData.roomImage2Preview || editDormData.roomImage2"
-                                    class="text-center mb-3">
-                                    <img :src="editDormData.roomImage2Preview || editDormData.roomImage2"
-                                        alt="Uploaded Room Image" class="img-fluid rounded mb-2"
-                                        style="max-height: 250px;" />
-                                    <div>
-                                        <div class="mt-2">
-                                            <button type="button" @click="editremoveRoomImages2"
-                                                class="btn btn-danger btn-sm">
-                                                Remove Image
+                                    class="text-center">
+                                    <div
+                                        class="position-relative d-inline-block rounded-4 shadow-sm overflow-hidden border">
+                                        <img :src="editDormData.roomImage1Preview || editDormData.roomImage1"
+                                            alt="Room Image 1" class="img-fluid"
+                                            style="max-height: 300px; width: auto;" />
+                                        <div class="p-2 bg-light border-top">
+                                            <button type="button" @click="editremoveRoomImages1"
+                                                class="btn btn-link text-danger fw-bold text-decoration-none small">
+                                                <i class="fa-solid fa-trash-can me-1"></i> Remove Current Image
                                             </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div v-if="editcurrentStep === 2">
-                                <div class="border border-secondary rounded-3 p-4 mb-3 text-center"
+                            <div v-if="editcurrentStep === 1" class="fade-in">
+                                <div class="border-2 border-dashed border-secondary-subtle rounded-4 p-5 mb-4 text-center bg-light-subtle shadow-sm-hover"
+                                    style="cursor: pointer;" @click="edittriggerRoomImage2">
+
+                                    <input ref="editRoomsImages2Input" class="d-none" type="file" accept="image/*"
+                                        @change="edithandleroomImage2" />
+
+                                    <div class="py-2">
+                                        <i class="fa-solid fa-camera-retro fa-3x text-primary opacity-50 mb-3"></i>
+                                        <h5 class="fw-bold text-dark mb-1">Update Secondary Room Image</h5>
+                                        <p class="text-muted small mb-0">Provide a second angle of the room</p>
+                                    </div>
+                                </div>
+
+                                <div v-if="editDormData.roomImage2Preview || editDormData.roomImage2"
+                                    class="text-center">
+                                    <div
+                                        class="position-relative d-inline-block rounded-4 shadow-sm overflow-hidden border">
+                                        <img :src="editDormData.roomImage2Preview || editDormData.roomImage2"
+                                            alt="Room Image 2" class="img-fluid" style="max-height: 300px;" />
+                                        <div class="p-2 bg-light border-top">
+                                            <button type="button" @click="editremoveRoomImages2"
+                                                class="btn btn-link text-danger fw-bold text-decoration-none small">
+                                                <i class="fa-solid fa-trash-can me-1"></i> Remove Current Image
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="editcurrentStep === 2" class="fade-in">
+                                <div class="border-2 border-dashed border-secondary-subtle rounded-4 p-5 mb-4 text-center bg-light-subtle shadow-sm-hover"
                                     style="cursor: pointer;" @click="edittriggerRoomImage3">
 
                                     <input ref="editRoomsImages3Input" class="d-none" type="file" accept="image/*"
                                         @change="edithandleroomImage3" />
 
-                                    <!-- Icon + Text -->
-                                    <div class="d-flex flex-column align-items-center text-center mb-3">
-                                        <h5 class="text-secondary mt-2">Update Third Room Image</h5>
-                                        <small class="text-muted">Click here to choose a new photo from your
-                                            device</small>
+                                    <div class="py-2">
+                                        <i class="fa-solid fa-images fa-3x text-primary opacity-50 mb-3"></i>
+                                        <h5 class="fw-bold text-dark mb-1">Update Third Room Image</h5>
+                                        <p class="text-muted small mb-0">A final high-quality shot of the facilities</p>
                                     </div>
                                 </div>
 
-
-                                <!-- Image Preview -->
                                 <div v-if="editDormData.roomImage3Preview || editDormData.roomImage3"
-                                    class="text-center mb-3">
-                                    <img :src="editDormData.roomImage3Preview || editDormData.roomImage3"
-                                        alt="Uploaded Room Image" class="img-fluid rounded mb-2"
-                                        style="max-height: 250px;" />
-                                    <div>
-                                        <button type="button" @click="editremoveRoomImages3"
-                                            class="btn btn-danger btn-sm">
-                                            Remove Image
-                                        </button>
+                                    class="text-center">
+                                    <div
+                                        class="position-relative d-inline-block rounded-4 shadow-sm overflow-hidden border">
+                                        <img :src="editDormData.roomImage3Preview || editDormData.roomImage3"
+                                            alt="Room Image 3" class="img-fluid" style="max-height: 300px;" />
+                                        <div class="p-2 bg-light border-top">
+                                            <button type="button" @click="editremoveRoomImages3"
+                                                class="btn btn-link text-danger fw-bold text-decoration-none small">
+                                                <i class="fa-solid fa-trash-can me-1"></i> Remove Current Image
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="d-flex justify-content-between mt-4  text-create">
-                                <button type="button" class="btn btn-outline-secondary" @click="updateprevStep"
-                                    :disabled="editcurrentStep === 0">
-                                    Previous
+                            <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                                <button type="button" class="btn btn-light fw-bold text-muted px-4 rounded-3"
+                                    @click="updateprevStep" :disabled="editcurrentStep === 0">
+                                    <i class="fa-solid fa-arrow-left me-2"></i> Previous
                                 </button>
-                                <button type="button" class="btn btn-outline-success" @click="updatenextStep"
-                                    :disabled="editcurrentStep === steps.length - 1">
-                                    Next
-                                </button>
-                            </div>
-                            <div v-if="editcurrentStep === steps.length - 1" class="mt-3 text-center">
-                                <button class="btn btn-outline-success mb-2" @click="editImages">
-                                    Update Dormitory Images
-                                </button>
-                            </div>
 
-                            <!-- Image Grid -->
+                                <div v-if="editcurrentStep === steps.length - 1">
+                                    <button class="btn btn-success px-5 fw-bold shadow-sm rounded-3 py-2"
+                                        @click="editImages">
+                                        Save Changes <i class="fa-solid fa-floppy-disk ms-2"></i>
+                                    </button>
+                                </div>
+
+                                <button v-else type="button"
+                                    class="btn btn-primary px-5 fw-bold shadow-sm rounded-3 py-2"
+                                    @click="updatenextStep" :disabled="editcurrentStep === steps.length - 1">
+                                    Continue <i class="fa-solid fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
 
                         </div>
                     </div>
-
-                    <!-- Footer -->
                 </div>
             </div>
-
         </div>
 
     </div>
@@ -2818,7 +2863,7 @@ export default {
     mounted() {
         if (!window.google) {
             const script = document.createElement("script");
-            script.src = "https://maps.googleapis.com/maps/api/js?key=AIzaSyBZgqadX1d4wnviOKzUMNStd0DG2X7GA6s&callback=initMap";
+            script.src = "https://maps.googleapis.com/maps/api/js?key=AIzaSyCbVSKsv35IGFWYg9C96B5swf6UaVj9IGQ&callback=initMap";
             script.async = true;
             script.defer = true;
             window.initMap = this.initMap;
@@ -2882,187 +2927,6 @@ export default {
 };
 </script>
 
-<style scoped>
-.table-responsive {
-    border-radius: 10px;
-    overflow: hidden;
-}
+<style scoped src="../../../../../public/css/landlordpage/auth/dormmanagement.css">
 
-.spinner-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(255, 255, 255, 0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
-
-.spinner {
-    width: 50px;
-    height: 50px;
-    border: 6px solid #ccc;
-    border-top-color: #3498db;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    /* smooth scrolling on iOS */
-    max-width: 100%;
-}
-
-.table-responsive table {
-    min-width: 700px;
-    /* Adjust based on your table's total width */
-}
-
-.file-upload-btn:hover {
-    background: #1AA059;
-    color: #ffffff;
-    transition: all .2s ease;
-    cursor: pointer;
-}
-
-.file-upload-btn:active {
-    border: 0;
-    transition: all .2s ease;
-}
-
-.file-upload-content {
-    display: none;
-    text-align: center;
-}
-
-.file-upload-input {
-    position: absolute;
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    outline: none;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.image-upload-wrap {
-    margin-top: 20px;
-    border: 4px dashed #4edce2;
-    position: relative;
-}
-
-.image-dropping,
-.image-upload-wrap:hover {
-    background-color: #4edce2;
-    border: 4px dashed #ffffff;
-}
-
-.image-title-wrap {
-    padding: 0 15px 15px 15px;
-    color: #222;
-}
-
-.drag-text {
-    text-align: center;
-}
-
-.drag-text h3 {
-    font-weight: 100;
-    text-transform: uppercase;
-    color: black;
-    padding: 60px 0;
-}
-
-.file-upload-image {
-    max-height: 200px;
-    max-width: 200px;
-    margin: auto;
-    padding: 20px;
-}
-
-.remove-image {
-    width: 200px;
-    margin: 0;
-    color: black;
-    background: #4edce2;
-    border: none;
-    padding: 10px;
-    border-radius: 4px;
-    border-bottom: 4px solid #b02818;
-    transition: all .2s ease;
-    outline: none;
-    text-transform: uppercase;
-    font-weight: 700;
-}
-
-.remove-image:hover {
-    background: #4edce2;
-    color: black;
-    transition: all .2s ease;
-    cursor: pointer;
-}
-
-.remove-image:active {
-    border: 0;
-    transition: all .2s ease;
-}
-
-.file-upload-input {
-    display: none;
-}
-
-.image-upload-wrap {
-    border: 2px dashed #ddd;
-    padding: 40px;
-    text-align: center;
-    cursor: pointer;
-    margin-bottom: 20px;
-}
-
-.file-upload-content {
-    display: block;
-    margin-top: 20px;
-}
-
-.file-upload-image {
-    max-width: 100%;
-    max-height: 300px;
-    margin: 0 auto;
-    display: block;
-}
-
-.remove-image {
-    background: none;
-    border: none;
-    color: #ff0000;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-.image-wrapper {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    /* You can adjust ratio like 1 / 1 for square */
-    overflow: hidden;
-    border-radius: 0.5rem;
-    background-color: #f8f9fa;
-}
-
-.uniform-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
 </style>

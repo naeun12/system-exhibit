@@ -3,330 +3,330 @@
     <NotificationList ref="toastRef" />
 
     <div class="p-4 mt-2">
-        <div style="border:2px solid #4edce2;" class="input-group mb-2 w-100 shadow-sm rounded-pill overflow-hidden">
-            <span class="input-group-text bg-white border-0">
-                <i class="bi bi-search text-primary"></i>
-            </span>
-            <input type="text" class="form-control border-0 shadow-none" placeholder="Search Tenants name"
-                aria-label="Search Tenant " v-model="searchTerm" />
-        </div>
-        <div class="py-3 d-flex gap-3 align-items-center">
-            <!-- Dorm No Dropdown -->
-            <div class="mb-2 d-flex align-items-center gap-2">
-                <div class="w-100">
-                    <select id="dormSelect" style="border:2px solid #4edce2;"
-                        class="form-select form-select-sm rounded-3  shadow-sm" @change="filterDorms"
-                        v-model="selectedDormId">
-                        <option value="" disabled> Select Dorm</option>
-                        <option value="all"> All dorms</option>
-                        <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
-                            {{ dorm.dormName }} (ID: {{ dorm.dormID }})
-                        </option>
-                    </select>
+        <div class="bg-white p-3 rounded-4 shadow-sm mb-4 border border-light">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-lg-4">
+                    <div class="input-group shadow-none rounded-pill overflow-hidden"
+                        style="border:1.5px solid #4edce2;">
+                        <span class="input-group-text bg-white border-0">
+                            <i class="bi bi-search text-info"></i>
+                        </span>
+                        <input type="text" class="form-control border-0 shadow-none py-2"
+                            placeholder="Search tenant name..." v-model="searchTerm" />
+                    </div>
                 </div>
-            </div>
-            <!-- Room No Dropdown -->
-            <div class="mb-2 d-flex align-items-center gap-2">
-                <div class="w-100">
 
-                    <select id="dormSelect" style="border:2px solid #4edce2;"
-                        class="form-select form-select-sm rounded-3 shadow-sm" v-model="selectedroomNumber"
-                        @change="filterroomNumber">
-                        <option value="" disabled>Select Room Number</option>
-                        <option value="all">All rooms</option>
-                        <option v-for="room in uniqueRooms" :key="room.fkroomID" :value="room.room?.roomNumber">
-                            Room {{ room.room?.roomNumber }}
-                        </option>
-                    </select>
+                <div class="col-12 col-lg-8">
+                    <div class="d-flex flex-wrap gap-2">
+                        <select class="form-select border-0 bg-light shadow-none py-2 rounded-3 flex-grow-1"
+                            v-model="selectedDormId" @change="filterDorms">
+                            <option value="" disabled>Select Dorm</option>
+                            <option value="all">All Dorms</option>
+                            <option v-for="dorm in dorms" :key="dorm.dormID" :value="dorm.dormID">
+                                {{ dorm.dormName }}
+                            </option>
+                        </select>
 
-                </div>
-            </div>
-            <div class="mb-2 d-flex align-items-center gap-2">
-                <div class="w-100">
+                        <select class="form-select border-0 bg-light shadow-none py-2 rounded-3 flex-grow-1"
+                            v-model="selectedroomNumber" @change="filterroomNumber">
+                            <option value="" disabled>Select Room Number</option>
+                            <option value="all">All Rooms</option>
+                            <option v-for="room in uniqueRooms" :key="room.fkroomID" :value="room.room?.roomNumber">
+                                Room {{ room.room?.roomNumber }}
+                            </option>
+                        </select>
 
-                    <select id="dormSelect" style="border:2px solid #4edce2;"
-                        class="form-select w-100 form-select-sm rounded-3 shadow-sm" @change="filterApplicationStatus"
-                        v-model="selectedapplicationStatus">
-                        <option value="" disabled> Select Application Status</option>
-                        <option value="all"> All Application Status</option>
-                        <option value="pending"> Pending</option>
-                        <option value="confirmed"> Confirmed</option>
-                        <option value="rejected"> Rejected</option>
-                        <option value="paid"> Paid</option>
-                        <option value="approved"> Approved</option>
-                        <option value="cancelled"> Cancelled</option>
-                        <option value="expired"> Expired</option>
-
-                    </select>
-
-
+                        <select class="form-select border-0 bg-light shadow-none py-2 rounded-3 flex-grow-1"
+                            v-model="selectedapplicationStatus" @change="filterApplicationStatus">
+                            <option value="" disabled>Application Status</option>
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="paid">Paid</option>
+                            <option value="approved">Approved</option>
+                            <option value="cancelled">Cancelled</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
-        <div v-if="!reservations.length" class="d-flex flex-column justify-content-center align-items-center"
-            style="height: 200px;">
-            <i class="bi bi-emoji-frown mb-2" style="font-size: 2rem; color: #6c757d;"></i>
-            <p class="text-muted fw-bold">No Reservation found.</p>
-        </div>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 rounded-3 g-4" style="">
 
+        <div v-if="!reservations.length" class="text-center py-5">
+            <div class="bg-light d-inline-block p-4 rounded-circle mb-3">
+                <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+            </div>
+            <h5 class="text-secondary fw-bold">No Reservations Found</h5>
+            <p class="text-muted small">Try adjusting your filters or search keywords.</p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
             <div class="col" v-for="reservation in reservations" :key="reservation.reservationID">
-                <div class="card shadow-sm rounded-4 border-2 h-100" style="border:2px solid #4edce2;">
-                    <div class="d-flex justify-content-between align-items-start card-header rounded-3 bg-info">
-                        <h5 class="fw-bold text-dark mb-0">Reservation #{{ reservation.reservationID }}</h5>
-                        <button class="btn btn-outline-dark btn-sm px-3"
-                            @click="deleteReservation(reservation.reservationID)" title="Delete Reservation">
-                            <i class="bi bi-x me-1"></i>
+                <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift transition-all">
+                    <div
+                        class="card-header border-0 bg-info bg-opacity-10 d-flex justify-content-between align-items-center px-4 py-3 rounded-top-4">
+                        <div>
+                            <span class="badge bg-white text-info border border-info-subtle rounded-pill me-2">#{{
+                                reservation.reservationID }}</span>
+                            <small class="text-muted fw-bold text-uppercase">Reservation</small>
+                        </div>
+                        <button class="btn btn-light btn-sm rounded-circle text-danger shadow-sm border"
+                            @click="deleteReservation(reservation.reservationID)" title="Delete">
+                            <i class="bi bi-trash3"></i>
                         </button>
                     </div>
-                    <div class="card-body  rounded-4">
-                        <!-- Header -->
 
-                        <!-- Body Content -->
-                        <ul class="list-unstyled text-secondary small">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-info bg-opacity-10 p-2 rounded-3 me-3">
+                                <i class="bi bi-person text-info fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">{{ reservation.firstname }} {{ reservation.lastname
+                                    }}</h6>
+                                <small class="text-muted">{{ reservation.contactEmail }}</small>
+                            </div>
+                        </div>
 
-                            <li class="mb-2">
-                                <i class="bi bi-person-fill me-2 text-dark"></i>
-                                <strong>Name:</strong> {{ reservation.firstname }} {{ reservation.lastname }}
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-envelope-fill me-2 text-dark"></i>
-                                <strong>Email:</strong> {{ reservation.contactEmail }}
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-building-fill me-2 text-dark"></i>
-                                <strong>Dorm:</strong> {{ reservation.room?.dorm?.dormName ?? 'N/A' }}
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-info-circle-fill me-2 text-dark"></i>
-                                <strong>Status: </strong>
-                                <StatusBadge :status="reservation.status" />
+                        <div class="bg-light rounded-4 p-3 mb-3 border border-light-subtle">
+                            <div class="row g-2 text-center">
+                                <div class="col-6 border-end">
+                                    <small class="text-muted d-block">Dorm</small>
+                                    <span class="fw-bold small">{{ reservation.room?.dorm?.dormName ?? 'N/A' }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Room No.</small>
+                                    <span class="fw-bold small">Room {{ reservation.room?.roomNumber ?? 'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
 
-                            </li>
-                            <li class="mb-2">
-                                <i class="bi bi-door-open-fill me-2 text-dark"></i>
-                                <strong>Room:</strong> {{ reservation.room?.roomNumber ?? 'N/A' }}
-                            </li>
-                        </ul>
-
-                        <!-- Actions -->
-                        <div class="d-flex justify-content-center gap-2 mt-3">
-                            <button class="btn btn-outline-primary btn-sm w-100 px-3"
-                                @click="displayReservationInformation(reservation.reservationID)"
-                                title="View Reservation">
-                                <i class="bi bi-eye-fill me-1"></i>
-                            </button>
-
+                        <div class="d-flex justify-content-between align-items-center mb-0 mt-3">
+                            <span class="small text-muted"><i class="bi bi-tag me-1"></i> Status</span>
+                            <StatusBadge :status="reservation.status" />
                         </div>
                     </div>
+
+                    <div class="card-footer bg-white border-0 p-4 pt-0">
+                        <button class="btn btn-info w-100 text-white rounded-3 fw-bold shadow-sm"
+                            @click="displayReservationInformation(reservation.reservationID)">
+                            <i class="bi bi-eye-fill me-2"></i>View Details
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div v-if="lastPage > 1" class="d-flex justify-content-center align-items-center my-4">
-            <nav aria-label="Pagination">
-                <ul class="pagination shadow-sm rounded-pill overflow-hidden mb-0">
-                    <!-- Previous Button -->
+        <div v-if="lastPage > 1" class="d-flex justify-content-center mt-5">
+            <nav class="shadow-sm rounded-pill overflow-hidden border">
+                <ul class="pagination pagination-sm mb-0">
                     <li :class="['page-item', { disabled: currentPage === 1 }]">
-                        <button class="page-link border-0 px-4 py-2 text-primary fw-semibold bg-white"
-                            :disabled="currentPage === 1" @click="handlePagination(currentPage - 1)"
-                            aria-label="Previous" style="transition: 0.2s;">
-                            &laquo; Prev
-                        </button>
+                        <button class="page-link border-0 px-4 py-2"
+                            @click="handlePagination(currentPage - 1)">Previous</button>
                     </li>
-
-                    <!-- Page Status Display -->
-                    <li class="page-item disabled d-flex align-items-center px-3 bg-light">
-                        <span class="text-dark small">
-                            Page <strong>{{ currentPage }}</strong> of <strong>{{ lastPage }}</strong>
-                        </span>
+                    <li class="page-item disabled bg-light">
+                        <span class="page-link border-0 text-dark fw-bold px-4 py-2">Page {{ currentPage }} / {{
+                            lastPage }}</span>
                     </li>
-
-                    <!-- Next Button -->
                     <li :class="['page-item', { disabled: currentPage === lastPage }]">
-                        <button class="page-link border-0 px-4 py-2 text-primary fw-semibold bg-white"
-                            :disabled="currentPage === lastPage" @click="handlePagination(currentPage + 1)"
-                            aria-label="Next" style="transition: 0.2s;">
-                            Next &raquo;
-                        </button>
+                        <button class="page-link border-0 px-4 py-2"
+                            @click="handlePagination(currentPage + 1)">Next</button>
                     </li>
                 </ul>
             </nav>
         </div>
 
-        <div v-if="VisibleModalApproval" class="modal fade show d-block radius-3"
-            style="background: rgba(0, 0, 0, 0.5);" tabindex="-1">
-            <div class="modal-dialog modal-lg modal-dialog-centered ">
-                <div class="modal-content shadow-lg rounded-4 border-0 overflow-hidden">
-                    <!-- Header -->
-                    <div class="modal-header bg-info  text-white border-bottom-0 py-3">
-                        <h5 class="modal-title fw-bold">
-                            🧾 Reservation Information
+        <div v-if="VisibleModalApproval" class="modal fade show d-block"
+            style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px);" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="progress rounded-0" style="height: 4px;">
+                        <div class="progress-bar bg-info" role="progressbar"
+                            :style="{ width: selectedReservation.status === 'approved' ? '100%' : '50%' }"></div>
+                    </div>
+
+                    <div class="modal-header bg-white px-4 py-3 border-bottom">
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center">
+                            <i class="bi bi-file-earmark-text text-info me-2"></i> Reservation Assessment
                         </h5>
-                        <button type="button" class="btn-close btn-close-white"
+                        <button type="button" class="btn-close shadow-none"
                             @click="VisibleModalApproval = false"></button>
                     </div>
 
-                    <!-- Body -->
-                    <div class="modal-body px-5">
+                    <div class="modal-body p-4 position-relative" style="max-height: 75vh; overflow-y: auto;">
                         <div v-if="selectedReservation.status === 'expired'"
-                            class="overlay-message d-flex justify-content-center align-items-center">
-                            <span>This reservation is expired</span>
+                            class="alert alert-danger rounded-3 d-flex align-items-center mb-4 border-0 shadow-sm">
+                            <i class="bi bi-exclamation-octagon-fill fs-4 me-3"></i>
+                            <span class="fw-bold">This reservation has expired and requires immediate review or
+                                removal.</span>
                         </div>
 
-                        <!-- Profile Picture and Status -->
-                        <div class="text-center mb-4">
-                            <img :src="selectedReservation.pictureID"
-                                class="rounded-circle border border-3 border-light shadow-sm"
-                                style="width: 130px; height: 130px; object-fit: cover;" />
-                            <p class="mt-3">
-                                <StatusBadge :status="selectedReservation.status" />
-
-                            </p>
-                        </div>
-
-                        <!-- Reservation Information -->
                         <div class="row g-4">
-                            <div class="col-md-6">
-                                <p><strong>👤 First Name:</strong> {{ selectedReservation.firstname }}</p>
-                                <p><strong>🎂 Age:</strong> {{ selectedReservation.age }}</p>
-                                <p><strong>📧 Email:</strong> {{ selectedReservation.contactEmail }}</p>
-                                <p><strong>📍 Address:</strong> {{ selectedReservation.room?.dorm?.address }}</p>
-                                <p><strong>🚪 Room #:</strong> {{ selectedReservation.room?.roomNumber }}</p>
+                            <div class="col-md-4 text-center border-end border-light">
+                                <img :src="selectedReservation.pictureID"
+                                    class="rounded-circle shadow border border-4 border-white mb-3"
+                                    style="width: 120px; height: 120px; object-fit: cover;" />
+                                <h6 class="fw-bold text-dark mb-1">{{ selectedReservation.firstname }} {{
+                                    selectedReservation.lastname }}</h6>
+                                <StatusBadge :status="selectedReservation.status" />
+                                <div class="mt-4 text-start small p-3 bg-light rounded-3">
+                                    <p class="mb-1"><strong>Age:</strong> {{ selectedReservation.age }}</p>
+                                    <p class="mb-1"><strong>Gender:</strong> {{ selectedReservation.gender }}</p>
+                                    <p class="mb-0 text-truncate"><strong>Contact:</strong> {{
+                                        selectedReservation.contactNumber }}</p>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <p><strong>👤 Last Name:</strong> {{ selectedReservation.lastname }}</p>
-                                <p><strong>🚻 Gender:</strong> {{ selectedReservation.gender }}</p>
-                                <p><strong>📱 Contact:</strong> {{ selectedReservation.contactNumber }}</p>
-                                <p><strong>🏠 Dorm:</strong> {{ selectedReservation.room?.dorm?.dormName || 'N/A' }}</p>
-                                <p><strong>💰 Price:</strong> ₱{{
-                                    Number(selectedReservation.room?.price).toLocaleString(undefined, {
-                                    minimumFractionDigits: 2
-                                    })
-                                    }}</p>
+
+                            <div class="col-md-8">
+                                <h6 class="fw-bold border-bottom pb-2 mb-3">Accommodation Request</h6>
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <p class="mb-0 small text-muted">Dormitory</p>
+                                        <p class="fw-bold">{{ selectedReservation.room?.dorm?.dormName || 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="mb-0 small text-muted">Room Number</p>
+                                        <p class="fw-bold">#{{ selectedReservation.room?.roomNumber }}</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <p class="mb-0 small text-muted">Full Address</p>
+                                        <p class="fw-bold">{{ selectedReservation.room?.dorm?.address }}</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="mb-0 small text-muted">Monthly Rate</p>
+                                        <p class="text-info fw-bold">₱{{
+                                            Number(selectedReservation.room?.price).toLocaleString(undefined, {
+                                            minimumFractionDigits: 2 }) }}</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="mb-0 small text-muted">Proposed Start</p>
+                                        <p class="fw-bold text-success">{{ formatDate(selectedReservation.moveInDate) }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div v-if="selectedReservation.room?.current_tenant"
+                                    class="mt-4 p-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 rounded-3">
+                                    <h6 class="small fw-bold text-warning-emphasis mb-2"><i
+                                            class="bi bi-people-fill me-2"></i>Active Occupant Info</h6>
+                                    <div class="row g-2 small">
+                                        <div class="col-6"><strong>Name:</strong> {{
+                                            selectedReservation.room.current_tenant.firstname }} {{
+                                            selectedReservation.room.current_tenant.lastname }}</div>
+                                        <div class="col-6 text-end"><strong>Lease Ends:</strong> {{
+                                            formatDate(selectedReservation.room.current_tenant.moveOutDate) }}</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="mb-2 mt-2">
-                            <select class="form-select" v-model="status">
-                                <option value="" disabled selected>Select Action</option>
-                                <option value="pending"
-                                    v-if="['cancelled', 'rejected'].includes(selectedReservation.status)">
-                                    Pending - Awaiting Confirmation
-                                </option>
 
+                        <div class="mt-4 p-4 rounded-4 border bg-light">
+                            <label class="fw-bold mb-3 d-flex align-items-center">
+                                <i class="bi bi-gear-fill text-secondary me-2"></i> Administrator Action
+                            </label>
+                            <select class="form-select border-info shadow-none mb-3" v-model="status">
+                                <option value="" disabled selected>Select Action...</option>
+                                <option value="pending"
+                                    v-if="['cancelled', 'rejected'].includes(selectedReservation.status)">Pending -
+                                    Awaiting Confirmation</option>
                                 <option value="confirmed"
                                     v-if="['cancelled', 'rejected', 'pending'].includes(selectedReservation.status)">
                                     Confirmed - Tenant To Pay</option>
                                 <option value="approved"
                                     v-if="['cancelled', 'rejected', 'paid'].includes(selectedReservation.status)">
-                                    Approved
-                                    - Reservation Approved</option>
-                                <option value="rejected">Rejected - User Initiated</option>
+                                    Approved - Finalize Booking</option>
+                                <option value="rejected">Rejected - Deny Request</option>
                             </select>
-                        </div>
-                        <!-- Additional Notes -->
-                        <!-- Current Occupant Info -->
-                        <div class="mt-2">
-                            <h6 class="text-center fw-bold mb-3">👥 Current Occupant Details</h6>
-                            <div class="row g-3">
-                                <!-- First Column: Tenant Info -->
-                                <div class="col-md-6">
-                                    <label><strong>👤 Firstname:</strong>
-                                        {{ selectedReservation.room?.current_tenant?.firstname }}
-                                    </label>
 
-                                </div>
+                            <ReservationStatusAlert :status="selectedReservation.status" role="landlord" />
 
-                                <!-- Second Column: Booking Dates -->
-                                <div class="col-md-6">
-                                    <label><strong>👤 Lastname:</strong>
-                                        {{ selectedReservation.room?.current_tenant?.lastname }}
-                                    </label>
-                                </div>
-                                <div class="d-flex">
-                                    <div class="col-md-6">
-                                        <label><strong>👤 Email:</strong>
-                                            {{ selectedReservation.room?.current_tenant?.contactEmail }}
-                                        </label>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="ms-2"><strong>📱 Contact:</strong>
-                                            {{ selectedReservation.room?.current_tenant?.contactNumber }}
-                                        </label>
-                                    </div>
-
-
-                                </div>
-
-                                <label>
-                                    <strong>📅 Current Tenant End of Lease: </strong>
-                                    {{ formatDate(selectedReservation.room?.current_tenant?.moveOutDate) }}
-                                </label>
-
-
-                            </div>
-
-                        </div>
-                        <ReservationStatusAlert :status="selectedReservation.status" role="landlord" class="mt-4" />
-                        <div v-if="selectedReservation.status === 'paid' || selectedReservation.status === 'approved'">
-                            <label class="mb-2"> <strong>📅 Reservation Start of Lease: </strong>{{
-                                formatDate(selectedReservation.moveInDate) }}</label>
-
-                            <p class="text-success fw-bold mt-3" v-if="selectedReservation.status === 'paid'">
-                                ✅ Reservation has been paid. You can now accept or reject this reservation.
-                            </p>
-                            <div class="d-flex justify-content-center mt-3">
-                                <img :src="selectedReservation.payment.paymentImage" alt="Payment Receipt"
-                                    class="img-fluid rounded border shadow-sm"
-                                    style="max-width: 400px; max-height: 400px; object-fit: contain; cursor: pointer;"
-                                    @click="viewPaymentImage" />
+                            <div v-if="selectedReservation.status === 'paid' || selectedReservation.status === 'approved'"
+                                class="text-center mt-3">
+                                <p class="small fw-bold mb-2">Payment Evidence:</p>
+                                <img :src="selectedReservation.payment?.paymentImage" alt="Payment Receipt"
+                                    class="img-fluid rounded-3 border shadow-sm cursor-pointer hover-zoom"
+                                    style="max-width: 250px; object-fit: contain;" @click="viewPaymentImage" />
                             </div>
                         </div>
-
                     </div>
-                    <div class="modal-footer justify-content-between bg-light border-top-0 px-4 py-3">
-                        <button class="btn btn-outline-primary px-4" @click="messagePage(selectedReservation)">
-                            💬 Message Tenant
+
+                    <div class="modal-footer bg-light border-0 px-4 py-3 d-flex justify-content-between">
+                        <button class="btn btn-outline-primary rounded-3 px-4"
+                            @click="messagePage(selectedReservation)">
+                            <i class="bi bi-chat-dots me-2"></i>Contact Tenant
                         </button>
-
-                        <div class="d-flex gap-2">
-                            <div>
-                                <button class="btn btn-outline-success" @click="acceptReservation(selectedReservation)">
-                                    ✅ Update Reservation
-                                </button>
-                            </div>
-                        </div>
-
-
+                        <button class="btn btn-success rounded-3 px-4 fw-bold shadow-sm"
+                            @click="acceptReservation(selectedReservation)">
+                            Apply Status Update
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- Modal -->
-        <div v-if="paymentImageModal" class="modal d-block" style="background-color: rgba(0, 0, 0, 0.8);">
+
+        <div v-if="paymentImageModal" class="modal d-block"
+            style="background-color: rgba(15, 23, 42, 0.95); z-index: 1060;">
             <div class="modal-dialog modal-fullscreen">
-                <div class="modal-content bg-dark text-white">
-                    <div class="modal-header border-0">
-                        <h5 class="modal-title">Payment Receipt</h5>
-                        <button type="button" class="btn-close btn-close-white" @click="paymentImageModal = false"
-                            aria-label="Close"></button>
+                <div class="modal-content bg-transparent border-0">
+                    <div class="modal-header border-0 p-4">
+                        <h5 class="modal-title text-white fw-bold">Transaction Receipt Preview</h5>
+                        <button type="button" class="btn-close btn-close-white shadow-none"
+                            @click="paymentImageModal = false"></button>
                     </div>
-                    <div class="modal-body d-flex justify-content-center align-items-center p-0">
-                        <img :src="selectedReservation.payment?.paymentImage" class="img-fluid"
-                            style="max-height: 100vh; max-width: 100vw; object-fit: contain; transition: transform 0.3s ease;"
-                            @mouseover="$event.target.style.transform = 'scale(2)'"
-                            @mouseleave="$event.target.style.transform = 'scale(1)'" />
+                    <div class="modal-body d-flex justify-content-center align-items-center p-4 overflow-hidden">
+                        <img :src="selectedReservation.payment?.paymentImage"
+                            class="img-fluid rounded-3 shadow-lg zoom-effect"
+                            style="max-height: 85vh; object-fit: contain;" />
                     </div>
                 </div>
             </div>
         </div>
-
-
     </div>
+
     <Modalconfirmation ref="modal" />
     <Toastcomponents ref="toast" />
-
 </template>
+
+<style scoped>
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.hover-zoom:hover {
+    transform: scale(1.02);
+    transition: transform 0.2s ease;
+}
+
+.zoom-effect:hover {
+    transform: scale(1.2);
+    cursor: zoom-in;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pagination .page-link {
+    color: #0dcaf0;
+    transition: 0.2s;
+}
+
+.pagination .page-item:not(.disabled) .page-link:hover {
+    background-color: #0dcaf0;
+    color: white;
+}
+</style>
 <script>
 import axios from 'axios';
 import Toastcomponents from '@/components/Toastcomponents.vue';
